@@ -390,4 +390,4 @@ secondary effect.
   configurations, not the 9 paired ones.
 - README correction box gives both pooled rates (29% over 10, 32.0% over 9).
 - Removed `paper/*_draft.md` (superseded working notes with old numbers)
-  and the hackathon footer in `server/app.py`.
+  and an event-specific footer line in `server/app.py`.

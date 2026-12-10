@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# validation.sh — validate the GroundingBench OpenEnv submission.
+# validation.sh — validate the GroundingBench OpenEnv environment.
 # Usage: ./validation.sh <server_url> [repo_dir]
 
 set -uo pipefail
