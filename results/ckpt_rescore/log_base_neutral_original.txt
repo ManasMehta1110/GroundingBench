@@ -1,0 +1,13 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+The following generation flags are not valid and may be ignored: ['top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+base [neutral] on 120 traces from data/eval_traces.jsonl
+  0 already in results\ckpt_rescore\eval_base_neutral-prompt_original.raw.jsonl; generating 120 (batch 16)
+  16/120 (8s)
+  32/120 (15s)
+  48/120 (31s)
+  64/120 (42s)
+  80/120 (54s)
+  96/120 (69s)
+  112/120 (88s)
+  120/120 (98s)
+  acc=0.383 macro=0.383 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.45/0.60

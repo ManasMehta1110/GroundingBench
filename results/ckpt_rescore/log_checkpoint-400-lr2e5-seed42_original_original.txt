@@ -1,0 +1,13 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+The following generation flags are not valid and may be ignored: ['top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+checkpoint-400-lr2e5-seed42 [original] on 120 traces from data/eval_traces.jsonl
+  0 already in results\ckpt_rescore\eval_checkpoint-400-lr2e5-seed42_original-prompt_original.raw.jsonl; generating 120 (batch 16)
+  16/120 (13s)
+  32/120 (34s)
+  48/120 (55s)
+  64/120 (76s)
+  80/120 (99s)
+  96/120 (116s)
+  112/120 (135s)
+  120/120 (143s)
+  acc=0.767 macro=0.767 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=0.00/0.29/0.83

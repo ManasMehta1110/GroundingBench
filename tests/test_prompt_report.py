@@ -95,3 +95,23 @@ def test_pooled():
     cell = {c: {"hits": 1, "eligible": 4} for c in pr.MIS}
     assert pr.pooled([cell, cell]) == {"hits": 6, "eligible": 24, "rate": 0.25}
     assert pr.pooled([])["rate"] is None
+
+
+def test_mcnemar_two_sided():
+    from scripts.prompt_report import mcnemar_two_sided
+
+    assert mcnemar_two_sided(0, 0) == 1.0
+    assert mcnemar_two_sided(5, 0) == pytest.approx(2 / 32)
+    assert mcnemar_two_sided(0, 5) == pytest.approx(2 / 32)
+    assert mcnemar_two_sided(2, 2) == 1.0  # capped
+    assert mcnemar_two_sided(3, 1) == pytest.approx(min(1.0, 2 * 5 / 16))
+
+
+def test_pval_format():
+    from scripts.prompt_report import pval
+
+    assert pval(0.5) == "0.500"
+    assert pval(0.001) == "0.001"
+    assert pval(0.00091) == "$<10^{-3}$"
+    assert pval(1.1e-16) == "$<10^{-15}$"
+    assert pval(0.0) == "$<10^{-300}$"

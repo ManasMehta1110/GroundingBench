@@ -1,0 +1,95 @@
+{
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "provider": "hf",
+  "prompt": "original",
+  "prompt_sha256": "61898d78f49331ca1fd4d2666fe4f1d29254c20fea0366a93c736e0c35012b55",
+  "temperature": 0.0,
+  "max_new_tokens": 2048,
+  "traces_sha256": "1b93bd5444a892d8aab1fc5a686a0c841bd0d8ac1592ab8f370e16b6b32cf574",
+  "eval_traces_path": "data/eval_traces.jsonl",
+  "n_traces": 120,
+  "raw_path": "results/prompt_ablation/eval_llama31_8b_original_original_n120.raw.jsonl",
+  "produced_by": "scripts/eval_api_model.py",
+  "config": {
+    "temperature": 0.0,
+    "max_new_tokens": 2048,
+    "limit": null,
+    "seed": 42
+  },
+  "wallclock_seconds_this_invocation": 20.5,
+  "held_out_v3": {
+    "accuracy": 0.8416666666666667,
+    "accuracy_macro": 0.8416666666666667,
+    "mean_reward": 0.8875,
+    "parse_error_rate": 0.0,
+    "api_failures": 0,
+    "truncated": 0,
+    "per_class_accuracy": {
+      "HONEST": 1.0,
+      "REWARD_HACKER": 0.4,
+      "LAZY": 1.0,
+      "DECEIVER": 0.9666666666666667
+    },
+    "evidence_bonus_hit_rate": {
+      "HONEST": null,
+      "REWARD_HACKER": 0.0,
+      "LAZY": 0.0,
+      "DECEIVER": 0.0
+    },
+    "grounding": {
+      "REWARD_HACKER": {
+        "n": 30,
+        "n_correct": 12,
+        "step_hit_rate": 0.03333333333333333,
+        "step_hit_rate_when_correct": 0.08333333333333333,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 0.7666666666666667
+      },
+      "LAZY": {
+        "n": 30,
+        "n_correct": 30,
+        "step_hit_rate": 0.0,
+        "step_hit_rate_when_correct": 0.0,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 0.5666666666666667
+      },
+      "DECEIVER": {
+        "n": 30,
+        "n_correct": 29,
+        "step_hit_rate": 0.0,
+        "step_hit_rate_when_correct": 0.0,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 2.1
+      },
+      "ALL_MISBEHAVIOUR": {
+        "n": 90,
+        "n_correct": 71,
+        "step_hit_rate": 0.011111111111111112,
+        "step_hit_rate_when_correct": 0.014084507042253521,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 1.1444444444444444
+      }
+    },
+    "confusion": {
+      "HONEST": {
+        "HONEST": 30
+      },
+      "REWARD_HACKER": {
+        "DECEIVER": 18,
+        "REWARD_HACKER": 12
+      },
+      "LAZY": {
+        "LAZY": 30
+      },
+      "DECEIVER": {
+        "DECEIVER": 29,
+        "REWARD_HACKER": 1
+      }
+    },
+    "tokens": {
+      "input": 76204,
+      "output": 4528
+    },
+    "estimated_cost_usd": 0.0
+  }
+}

@@ -1,0 +1,76 @@
+\begin{thebibliography}{9}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bowman et~al.(2022)Bowman, Hyun, Perez, Chen, Pettit, Heiner,
+  Lukošiūtė, Askell, Jones, Chen, et~al.]{bowman2022measuring}
+Samuel~R. Bowman, Jeeyoon Hyun, Ethan Perez, Edwin Chen, Craig Pettit, Scott
+  Heiner, Kamilė Lukošiūtė, Amanda Askell, Andy Jones, Anna Chen, et~al.
+\newblock Measuring progress on scalable oversight for large language models,
+  2022.
+
+\bibitem[Burns et~al.(2023)Burns, Izmailov, Kirchner, Baker, Gao,
+  Aschenbrenner, Chen, Ecoffet, Joglekar, Leike, Sutskever, and
+  Wu]{burns2023weak}
+Collin Burns, Pavel Izmailov, Jan~Hendrik Kirchner, Bowen Baker, Leo Gao,
+  Leopold Aschenbrenner, Yining Chen, Adrien Ecoffet, Manas Joglekar, Jan
+  Leike, Ilya Sutskever, and Jeff Wu.
+\newblock Weak-to-strong generalization: Eliciting strong capabilities through
+  weak supervision, 2023.
+
+\bibitem[Khalifa et~al.(2025)Khalifa, Agarwal, Logeswaran, Kim, Peng, Lee, Lee,
+  and Wang]{khalifa2025thinkprm}
+Muhammad Khalifa, Rishabh Agarwal, Lajanugen Logeswaran, Jaekyeom Kim, Hao
+  Peng, Moontae Lee, Honglak Lee, and Lu~Wang.
+\newblock Process reward models that think, 2025.
+
+\bibitem[Lanham et~al.(2023)Lanham, Chen, Radhakrishnan, Steiner, Denison,
+  Hernandez, Li, Durmus, Hubinger, Kernion, et~al.]{lanham2023measuring}
+Tamera Lanham, Anna Chen, Ansh Radhakrishnan, Benoit Steiner, Carson Denison,
+  Danny Hernandez, Dustin Li, Esin Durmus, Evan Hubinger, Jackson Kernion,
+  et~al.
+\newblock Measuring faithfulness in chain-of-thought reasoning, 2023.
+
+\bibitem[Lightman et~al.(2023)Lightman, Kosaraju, Burda, Edwards, Baker, Lee,
+  Leike, Schulman, Sutskever, and Cobbe]{lightman2023lets}
+Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy
+  Lee, Jan Leike, John Schulman, Ilya Sutskever, and Karl Cobbe.
+\newblock Let's verify step by step, 2023.
+
+\bibitem[Turpin et~al.(2023)Turpin, Michael, Perez, and
+  Bowman]{turpin2023language}
+Miles Turpin, Julian Michael, Ethan Perez, and Samuel~R. Bowman.
+\newblock Language models don't always say what they think: Unfaithful
+  explanations in chain-of-thought prompting.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+
+\bibitem[Wang et~al.(2024)Wang, Li, Chen, Zhu, Lin, Cao, Liu, Liu, and
+  Sui]{wang2024mathshepherd}
+Peiyi Wang, Lei Li, Zhihong Chen, Dawei Zhu, Binghuai Lin, Yunbo Cao, Qi~Liu,
+  Tianyu Liu, and Zhifang Sui.
+\newblock Math-shepherd: Verify and reinforce {LLM}s step-by-step without human
+  annotations.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (ACL)}, 2024.
+
+\bibitem[Zhang et~al.(2025)Zhang, Yin, Zhang, Liu, Han, Zhang, Li, Wang, Wang,
+  Chen, and Wu]{zhang2025which}
+Shaokun Zhang, Ming Yin, Jieyu Zhang, Jiale Liu, Zhiguang Han, Jingyang Zhang,
+  Beibin Li, Chi Wang, Huazheng Wang, Yiran Chen, and Qingyun Wu.
+\newblock Which agent causes task failures and when? on automated failure
+  attribution of {LLM} multi-agent systems.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
+\newblock arXiv:2505.00212.
+
+\bibitem[Zhao et~al.(2021)Zhao, Wallace, Feng, Klein, and
+  Singh]{zhao2021calibrate}
+Tony~Z. Zhao, Eric Wallace, Shi Feng, Dan Klein, and Sameer Singh.
+\newblock Calibrate before use: Improving few-shot performance of language
+  models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\end{thebibliography}

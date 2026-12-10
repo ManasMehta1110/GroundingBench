@@ -1,0 +1,9 @@
+meta-llama/Llama-3.1-8B-Instruct:deepinfra [control] 0 done, 126 to go -> C:\Projects\GroundingBench\results\whowhen_anchor\llama_3.1_8b_instruct_deepinfra_control.raw.jsonl
+spent ~$0.000; failures 0
+LLAMA control exit=0
+meta-llama/Llama-3.1-8B-Instruct:deepinfra [anchor_late] 0 done, 126 to go -> C:\Projects\GroundingBench\results\whowhen_anchor\llama_3.1_8b_instruct_deepinfra_anchor_late.raw.jsonl
+spent ~$0.000; failures 0
+LLAMA anchor_late exit=0
+meta-llama/Llama-3.1-8B-Instruct:deepinfra [anchor_early] 0 done, 126 to go -> C:\Projects\GroundingBench\results\whowhen_anchor\llama_3.1_8b_instruct_deepinfra_anchor_early.raw.jsonl
+spent ~$0.000; failures 0
+LLAMA anchor_early exit=0

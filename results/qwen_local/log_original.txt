@@ -1,0 +1,14 @@
+qwen2.5-7b-instruct-q4_k_m [original] on 120 traces from data/eval_traces.jsonl
+Traceback (most recent call last):
+  File "C:\Projects\GroundingBench\scripts\eval_local_model.py", line 251, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Projects\GroundingBench\scripts\eval_local_model.py", line 206, in main
+    api.PROVIDERS["local"] = make_gguf_call(args.gguf, args.threads)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\GroundingBench\scripts\eval_local_model.py", line 132, in make_gguf_call
+    llm = Llama(model_path=gguf, n_ctx=4096, n_threads=threads, n_gpu_layers=0, seed=0, verbose=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\GroundingBench\.venv\Lib\site-packages\llama_cpp\llama.py", line 208, in __init__
+    llama_cpp.llama_backend_init()
+OSError: [WinError -1073741795] Windows Error 0xc000001d

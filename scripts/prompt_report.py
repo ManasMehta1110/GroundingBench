@@ -126,6 +126,24 @@ def pooled(cells: list[dict]) -> dict:
 # ------------------------------------------------------------------------- tex
 
 
+def mcnemar_two_sided(b: int, c: int) -> float:
+    """Exact two-sided McNemar: 2 * min(P(X >= b), P(X <= b)), X ~ Binom(b + c, 1/2), capped at 1."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    ge = sum(math.comb(n, i) for i in range(b, n + 1)) / 2**n
+    le = sum(math.comb(n, i) for i in range(b + 1)) / 2**n
+    return min(1.0, 2 * min(ge, le))
+
+
+def pval(p: float) -> str:
+    """p-value for the text: three decimals, or an upper bound when tiny."""
+    if p < 0.001:
+        exp = math.floor(math.log10(p)) + 1 if p > 0 else -300
+        return f"$<10^{{{exp}}}$"
+    return f"{p:.3f}"
+
+
 def pct(x: float | None, digits: int = 1) -> str:
     return "--" if x is None else f"{100 * x:.{digits}f}\\%"
 
@@ -494,6 +512,45 @@ def main() -> None:
         "NeutRHLiteral": str(sum("submit_answer" in r["evidence"] for r in rh_rows)),
         "NeutRHStepHits": str(sum(r["step_hit"] for r in rh_rows)),
     }
+
+    # --- Who&When example-anchoring test (scripts/whowhen_anchor.py report)
+    ww_path = RESULTS / "whowhen_anchor" / "report.json"
+    if ww_path.exists():
+        ww = json.loads(ww_path.read_text(encoding="utf-8"))["models"]
+        report["whowhen_anchor"] = ww
+        names = {"gpt_4o_mini": ("Mini", "GPT-4o-mini"), "llama_3.1_8b_instruct_deepinfra": ("Llama", "Llama-3.1-8B")}
+        arm_tex = {"control": "released (no examples)", "anchor_late": "+ examples, final step",
+                   "anchor_early": "+ examples, step 1"}
+        ww_rows = []
+        for key, (tag, label) in names.items():
+            v = ww[key]
+            for arm in ("control", "anchor_late", "anchor_early"):
+                a = v["arms"][arm]
+                ww_rows.append(
+                    f"{label} & {arm_tex[arm]} & {a['parsed']}/{a['n']} & {a['exact_step']} & {a['pred_is_last']} & "
+                    f"{a['pred_is_1']} & {a['mean_rel_pos']:.2f} \\\\"
+                )
+            ww_rows.append("\\addlinespace")
+            for arm, atag in (("control", "Ctrl"), ("anchor_late", "Late"), ("anchor_early", "Early")):
+                a = v["arms"][arm]
+                macros |= {
+                    f"WW{tag}{atag}Exact": str(a["exact_step"]),
+                    f"WW{tag}{atag}Last": str(a["pred_is_last"]),
+                    f"WW{tag}{atag}One": str(a["pred_is_1"]),
+                }
+            s1 = v["S1_early_pulls_to_1"]
+            s2 = v["S2_early_vs_control_accuracy_two_sided"]
+            macros |= {
+                f"WW{tag}HOnep": pval(v["H1_late_pulls_to_last"]["p_holm"]),
+                f"WW{tag}HTwop": pval(v["H2_late_lowers_accuracy"]["p_holm"]),
+                f"WW{tag}SOneFor": str(s1["discordant_for"]),
+                f"WW{tag}SOneAgainst": str(s1["discordant_against"]),
+                f"WW{tag}SOnep": pval(s1["p_one_sided"]),
+                # S2 was pre-registered without a direction: exact two-sided McNemar.
+                f"WW{tag}STwop": pval(mcnemar_two_sided(s2["discordant_for"], s2["discordant_against"])),
+            }
+        macros["WWN"] = str(ww["gpt_4o_mini"]["arms"]["control"]["n"])
+        (GEN / "whowhen_rows.tex").write_text("\n".join(ww_rows[:-1]) + "\n", encoding="utf-8")
 
     (RESULTS / "prompt_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (GEN / "macros.tex").write_text(

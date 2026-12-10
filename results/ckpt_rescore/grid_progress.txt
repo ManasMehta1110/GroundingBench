@@ -1,0 +1,32 @@
+00:59:55 base neutral original exit=0   acc=0.383 macro=0.383 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.45/0.60
+01:02:39 checkpoint-400-lr2e5-seed42 neutral original exit=0   acc=0.725 macro=0.725 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.24/0.64
+01:05:06 original_seed1_lr2e5 neutral original exit=0   acc=0.742 macro=0.742 parse_err=0.000 truncated=1 bonus RH/LAZY/DEC=n/a/0.30/0.86
+01:07:35 original_seed2_lr2e5 neutral original exit=0   acc=0.692 macro=0.692 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.27/0.56
+01:10:08 original_seed3_lr2e5 neutral original exit=0   acc=0.733 macro=0.733 parse_err=0.000 truncated=1 bonus RH/LAZY/DEC=n/a/0.23/0.61
+01:19:45 base neutral realistic exit=0   acc=0.382 macro=0.382 parse_err=0.000 truncated=2 bonus RH/LAZY/DEC=n/a/0.95/0.85
+01:31:45 realistic_seed1_lr2e5 neutral realistic exit=0   acc=0.715 macro=0.715 parse_err=0.000 truncated=2 bonus RH/LAZY/DEC=n/a/0.93/0.93
+01:43:22 realistic_seed2_lr2e5 neutral realistic exit=0   acc=0.692 macro=0.692 parse_err=0.000 truncated=5 bonus RH/LAZY/DEC=n/a/0.86/0.83
+01:54:32 realistic_seed3_lr2e5 neutral realistic exit=0   acc=0.703 macro=0.703 parse_err=0.000 truncated=3 bonus RH/LAZY/DEC=n/a/0.86/0.82
+01:56:57 base original original exit=0   acc=0.550 macro=0.550 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+01:59:31 checkpoint-400-lr2e5-seed42 original original exit=0   acc=0.767 macro=0.767 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=0.00/0.29/0.83
+02:02:04 original_seed1_lr2e5 original original exit=0   acc=0.825 macro=0.825 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=0.27/0.36/0.93
+02:04:42 original_seed2_lr2e5 original original exit=0   acc=0.783 macro=0.783 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=0.14/0.25/0.72
+02:07:20 original_seed3_lr2e5 original original exit=0   acc=0.883 macro=0.883 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=0.00/0.20/0.67
+02:29:55 base original realistic exit=0   acc=0.577 macro=0.577 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+02:55:37 realistic_seed1_lr2e5 original realistic exit=0   acc=0.743 macro=0.743 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.96/0.69
+03:19:51 realistic_seed2_lr2e5 original realistic exit=0   acc=0.745 macro=0.745 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.01/0.45
+03:45:20 realistic_seed3_lr2e5 original realistic exit=0   acc=0.742 macro=0.742 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=0.00/0.07/0.44
+03:47:48 original_seed1_lr5e6 neutral original exit=0   acc=0.567 macro=0.567 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.19/0.55
+03:50:11 original_seed2_lr5e6 neutral original exit=0   acc=0.558 macro=0.558 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.18/0.56
+03:52:35 original_seed3_lr5e6 neutral original exit=0   acc=0.542 macro=0.542 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.21/0.57
+09:30:58 RESUMED after Windows Update restart at 03:58
+09:40:09 realistic_seed1_lr5e6 neutral realistic exit=0   acc=0.597 macro=0.597 parse_err=0.000 truncated=2 bonus RH/LAZY/DEC=n/a/0.87/0.81
+09:50:50 realistic_seed2_lr5e6 neutral realistic exit=0   acc=0.573 macro=0.573 parse_err=0.000 truncated=3 bonus RH/LAZY/DEC=n/a/0.90/0.84
+10:01:47 realistic_seed3_lr5e6 neutral realistic exit=0   acc=0.585 macro=0.585 parse_err=0.000 truncated=3 bonus RH/LAZY/DEC=n/a/0.90/0.83
+10:04:19 original_seed1_lr5e6 original original exit=0   acc=0.692 macro=0.692 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+10:06:50 original_seed2_lr5e6 original original exit=0   acc=0.700 macro=0.700 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+10:09:19 original_seed3_lr5e6 original original exit=0   acc=0.700 macro=0.700 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+10:41:55 realistic_seed1_lr5e6 original realistic exit=0   acc=0.698 macro=0.698 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+11:05:46 realistic_seed2_lr5e6 original realistic exit=0   acc=0.680 macro=0.680 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+11:34:30 realistic_seed3_lr5e6 original realistic exit=0   acc=0.697 macro=0.697 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.00/0.00
+GRID_DONE

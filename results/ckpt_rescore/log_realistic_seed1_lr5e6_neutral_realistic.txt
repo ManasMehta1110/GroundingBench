@@ -1,0 +1,36 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+C:\Projects\GroundingBench\.venv\Lib\site-packages\peft\config.py:220: UserWarning: Unexpected keyword arguments ['monteclora_config', 'velora_config'] for class LoraConfig, these are ignored. This probably means that you're loading a configuration file that was saved using a higher version of the library and additional parameters have been introduced since. It is highly recommended to upgrade the PEFT version before continuing (e.g. by running `pip install -U peft`).
+  warnings.warn(
+The following generation flags are not valid and may be ignored: ['top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+realistic_seed1_lr5e6 [neutral] on 600 traces from data/eval_traces_realistic.jsonl
+  144 already in results\ckpt_rescore\eval_realistic_seed1_lr5e6_neutral-prompt_realistic.raw.jsonl; generating 456 (batch 16)
+  16/456 (15s)
+  32/456 (24s)
+  48/456 (35s)
+  64/456 (47s)
+  80/456 (61s)
+  96/456 (77s)
+  112/456 (91s)
+  128/456 (108s)
+  144/456 (123s)
+  160/456 (136s)
+  176/456 (155s)
+  192/456 (173s)
+  208/456 (190s)
+  224/456 (205s)
+  240/456 (221s)
+  256/456 (248s)
+  272/456 (265s)
+  288/456 (294s)
+  304/456 (312s)
+  320/456 (342s)
+  336/456 (362s)
+  352/456 (383s)
+  368/456 (405s)
+  384/456 (422s)
+  400/456 (437s)
+  416/456 (458s)
+  432/456 (478s)
+  448/456 (504s)
+  456/456 (512s)
+  acc=0.597 macro=0.597 parse_err=0.000 truncated=2 bonus RH/LAZY/DEC=n/a/0.87/0.81

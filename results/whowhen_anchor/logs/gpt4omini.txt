@@ -1,0 +1,9 @@
+openai/gpt-4o-mini [control] 0 done, 126 to go -> C:\Projects\GroundingBench\results\whowhen_anchor\gpt_4o_mini_control.raw.jsonl
+spent ~$0.071; failures 0
+MINI control exit=0
+openai/gpt-4o-mini [anchor_late] 0 done, 126 to go -> C:\Projects\GroundingBench\results\whowhen_anchor\gpt_4o_mini_anchor_late.raw.jsonl
+spent ~$0.080; failures 0
+MINI anchor_late exit=0
+openai/gpt-4o-mini [anchor_early] 0 done, 126 to go -> C:\Projects\GroundingBench\results\whowhen_anchor\gpt_4o_mini_anchor_early.raw.jsonl
+spent ~$0.080; failures 0
+MINI anchor_early exit=0

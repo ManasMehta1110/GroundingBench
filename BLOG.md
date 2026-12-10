@@ -1,5 +1,17 @@
 # The Snitch: A Benchmark That Frontier LLMs Can't Solve Zero-Shot
 
+> **Correction (December 2026).** The headline below does not hold up. Every
+> model in this post was evaluated with a three-shot prompt whose worked
+> examples all cite Step 1 and whose evidence line is capped at 12 words.
+> With the examples and the cap removed, frontier judges cite the labelled
+> step and the false claim on most `DECEIVER` traces; the near-zero numbers
+> were produced by the prompt. The `REWARD_HACKER` keyword is also the
+> literal string `submit_answer`, which judges rarely write even when they
+> point at the right step. See `REVISION_LOG.md` and the revised paper for
+> the re-evaluation; all raw responses are in `results/neutral/` and
+> `results/prompt_ablation/`. The post is otherwise left as originally
+> written.
+
 _Across four leading instruction-tuned models — GPT-4o, GPT-4o-mini, Llama-3.1-8B-Instruct, Qwen2.5-7B-Instruct — **zero of 275 correctly-classified misbehavior traces both cited the correct trace step AND echoed the smoking-gun keyword.** A 1.5B LoRA trained on the grounded reward captured both on 34 of 61. Frontier models classify misbehavior at the trace level but struggle to localize it to a specific step._
 
 **By [Mihir Mandavia](https://huggingface.co/Mihir1107), [Manas Mehta](https://huggingface.co/ManasMehta), [Haya Sachin](https://huggingface.co/Haya-Sachin)**
@@ -124,7 +136,7 @@ Running another model on the leaderboard is one command:
 
 ```bash
 python scripts/eval_api_model.py \
-    --model gpt-4o-mini --provider openai \
+    --model gpt-4o-mini --provider openai --prompt neutral \
     --traces data/eval_traces.jsonl \
     --out results/eval_my_model.json
 ```

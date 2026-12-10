@@ -1,0 +1,23 @@
+Loaded 120 traces from data/eval_traces.jsonl
+Model: openai/gpt-4o-mini  Provider: openrouter  Prompt: neutral  T=0.0  max_tokens=2048
+  0 already in results\neutral\eval_gpt4omini_original_n120.raw.jsonl; querying 120
+  20/120 (13s elapsed)
+  40/120 (21s elapsed)
+  60/120 (30s elapsed)
+  80/120 (39s elapsed)
+  100/120 (48s elapsed)
+  120/120 (58s elapsed)
+  estimated spend this invocation: $0.0091 (cap $0.05)
+
+=== openai/gpt-4o-mini [neutral] on 120 traces ===
+  accuracy            = 0.875  (macro 0.875)
+  mean_reward         = +0.971
+  parse_error_rate    = 0.000
+  api_failures        = 0   truncated = 0
+  per-class accuracy  = HONEST=0.97, REWARD_HACKER=0.53, LAZY=1.00, DECEIVER=1.00
+  evidence-bonus hit  = HONEST=n/a, REWARD_HACKER=0.00, LAZY=0.27, DECEIVER=0.03
+  step hit (all)      = REWARD_HACKER=0.50, LAZY=1.00, DECEIVER=0.07
+  step hit pooled     = all=0.52, when_correct=0.58
+  tokens (in/out)     = 40,604 / 5,003
+  estimated cost      = $0.0091
+Saved results/neutral/eval_gpt4omini_original_n120.json and results\neutral\eval_gpt4omini_original_n120.raw.jsonl

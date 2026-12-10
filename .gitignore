@@ -30,3 +30,10 @@ data/eval_easy_v1.jsonl
 
 # Eval logs (large, regenerated per run, not deliverables)
 results/*.log
+
+# LaTeX build artefacts (the published PDF is paper/GroundingBench.pdf)
+paper/latex/*.aux
+paper/latex/*.log
+paper/latex/*.out
+paper/latex/*.blg
+paper/latex/main.pdf

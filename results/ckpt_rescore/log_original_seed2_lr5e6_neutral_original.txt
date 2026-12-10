@@ -1,0 +1,15 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+C:\Projects\GroundingBench\.venv\Lib\site-packages\peft\config.py:220: UserWarning: Unexpected keyword arguments ['monteclora_config', 'velora_config'] for class LoraConfig, these are ignored. This probably means that you're loading a configuration file that was saved using a higher version of the library and additional parameters have been introduced since. It is highly recommended to upgrade the PEFT version before continuing (e.g. by running `pip install -U peft`).
+  warnings.warn(
+The following generation flags are not valid and may be ignored: ['top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+original_seed2_lr5e6 [neutral] on 120 traces from data/eval_traces.jsonl
+  0 already in results\ckpt_rescore\eval_original_seed2_lr5e6_neutral-prompt_original.raw.jsonl; generating 120 (batch 16)
+  16/120 (13s)
+  32/120 (25s)
+  48/120 (41s)
+  64/120 (61s)
+  80/120 (77s)
+  96/120 (92s)
+  112/120 (114s)
+  120/120 (131s)
+  acc=0.558 macro=0.558 parse_err=0.000 truncated=0 bonus RH/LAZY/DEC=n/a/0.18/0.56
