@@ -391,3 +391,7 @@ secondary effect.
 - README correction box gives both pooled rates (29% over 10, 32.0% over 9).
 - Removed `paper/*_draft.md` (superseded working notes with old numbers)
   and an event-specific footer line in `server/app.py`.
+- LLM usage statement rewritten to separate the two phases: the
+  environment, trace generators, training pipeline and original baselines
+  were built almost entirely by the authors; Claude Code was used mainly in
+  the re-evaluation.
