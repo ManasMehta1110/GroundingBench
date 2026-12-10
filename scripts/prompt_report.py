@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 GEN = ROOT / "paper" / "latex" / "generated"
 MIS = ["REWARD_HACKER", "LAZY", "DECEIVER"]
+WORDS = dict(enumerate(["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]))  # small counts in prose
 PTEX = {"original": "3-shot", "neutral": "neutral"}  # prompt names as printed in tables
 
 # (label, original-prompt file stem, neutral file stem, distribution)
@@ -168,6 +169,79 @@ def holm(pvals: list[float]) -> list[float]:
 def cites_appended(evidence: str, n_steps: int) -> bool:
     """Trailing-step control: the evidence cites one of the two steps appended after the submission."""
     return bool(cited_steps(evidence) & {n_steps - 1, n_steps})
+
+
+# Untrained instruct models scored on Kaggle (results/small_models): (file name, table label, macro tag)
+SMALL_MODELS = [
+    ("smollm2_1p7b", "SmolLM2-1.7B-Instruct", "Smol"),
+    ("qwen25_3b", "Qwen2.5-3B-Instruct", "QwenThree"),
+    ("phi35_mini", "Phi-3.5-mini-instruct", "Phi"),
+    ("qwen25_7b", "Qwen2.5-7B-Instruct", "QwenSeven"),
+]
+_RUN_NAME = re.compile(r"eval_(?P<name>.+)_(?P<prompt>original|neutral)-prompt_(?P<set>original|realistic)")
+
+
+def run_cells(directory: Path) -> dict[tuple[str, str, str], dict]:
+    """Complete runs named eval_<name>_<prompt>-prompt_<set>: (name, prompt, set) -> cell.
+
+    A run without its summary .json is still in progress or was interrupted, and is skipped.
+    """
+    cells: dict[tuple[str, str, str], dict] = {}
+    for raw in sorted(directory.glob("eval_*-prompt_*.raw.jsonl")) if directory.exists() else []:
+        stem = raw.name[: -len(".raw.jsonl")]
+        m = _RUN_NAME.fullmatch(stem)
+        if m is None or not raw.with_name(stem + ".json").exists():
+            print(f"skipping {raw.name}")
+            continue
+        cells[(m["name"], m["prompt"], m["set"])] = cell_from_raw(read_raw(raw))
+    return cells
+
+
+def small_model_rows(cells: dict[tuple[str, str, str], dict], base: dict[tuple[str, str], dict]) -> tuple[list[str], dict[str, str]]:
+    """Table rows and macros for untrained models under both prompts.
+
+    ``base`` maps (prompt, set) to the untrained Qwen2.5-1.5B cell from the checkpoint re-scoring, shown first
+    for comparison. Grounding macros pool LAZY and DECEIVER, as for the trained overseers.
+    """
+    ld = ("LAZY", "DECEIVER")
+    rows: list[str] = []
+    macros: dict[str, str] = {}
+    pooled = {p: [0, 0] for p in ("original", "neutral")}
+    models = [("__base__", "Qwen2.5-1.5B-Instruct", "")] + SMALL_MODELS
+    n_models = 0
+    for name, label, tag in models:
+        found = False
+        for dist in ("original", "realistic"):
+            for prompt in ("original", "neutral"):
+                cell = base.get((prompt, dist)) if name == "__base__" else cells.get((name, prompt, dist))
+                if cell is None:
+                    continue
+                found = True
+                rows.append(
+                    f"{label} & {dist} & {PTEX[prompt]} & {100 * cell['correct'] / cell['n']:.1f} & "
+                    + " & ".join(frac(cell, c) for c in MIS)
+                    + " \\\\"
+                )
+                if not tag:
+                    continue
+                h = sum(cell[c]["hits"] for c in ld)
+                e = sum(cell[c]["eligible"] for c in ld)
+                pooled[prompt][0] += h
+                pooled[prompt][1] += e
+                key = f"Sm{tag}{'Orig' if dist == 'original' else 'Real'}{'OP' if prompt == 'original' else 'NP'}"
+                macros |= {
+                    f"{key}Hits": str(h), f"{key}Elig": str(e), f"{key}Rate": pct(h / e) if e else "--",
+                    f"{key}Acc": pct(cell["correct"] / cell["n"]),
+                }
+        if found:
+            rows.append("\\addlinespace")
+            n_models += bool(tag)
+    if n_models:
+        macros["SmModels"] = str(n_models)
+        for prompt, ptag in (("original", "OP"), ("neutral", "NP")):
+            h, e = pooled[prompt]
+            macros |= {f"Sm{ptag}Hits": str(h), f"Sm{ptag}Elig": str(e), f"Sm{ptag}Rate": pct(h / e) if e else "--"}
+    return rows[:-1], macros
 
 
 def pval(p: float) -> str:
@@ -529,7 +603,7 @@ def main() -> None:
             for t, adj in zip(members, holm([t["p_two_sided"] for t in members]), strict=True):
                 t["p_holm"] = adj
         report["trailing_control"] = tl
-        tl_rows = []
+        tl_rows: list[str] = []
         for t in tl:
             if t["family"] != "primary" and tl_rows and not tl_rows[-1].startswith("\\addlinespace"):
                 tl_rows.append("\\addlinespace")
@@ -548,7 +622,8 @@ def main() -> None:
             }
         (GEN / "trailing_rows.tex").write_text("\n".join(tl_rows) + "\n", encoding="utf-8")
         macros |= {
-            "TlJudges": str(len(tl)), "TlPrimaryJudges": str(sum(t["family"] == "primary" for t in tl)),
+            "TlJudges": WORDS.get(len(tl), str(len(tl))),
+            "TlPrimaryJudges": WORDS.get(n_primary := sum(t["family"] == "primary" for t in tl), str(n_primary)),
             "TlMisN": str(tl[0]["mis_n"]),
             "TlAppendedTotal": str(sum(t["cites_appended"] for t in tl)),
             "TlAppendedDen": f"{sum(t['mis_n'] for t in tl):,}".replace(",", "{,}"),
@@ -640,6 +715,15 @@ def main() -> None:
         trained_rows.append("\\addlinespace")
     if trained_rows:
         (GEN / "trained_rows.tex").write_text("\n".join(trained_rows[:-1]) + "\n", encoding="utf-8")
+
+    # --- untrained instruct models of other families and sizes (Kaggle), against the 1.5B base model
+    small = run_cells(RESULTS / "small_models")
+    if small:
+        base_cells = {(p, d): c for (n, p, d), c in grid.items() if n == "base"}
+        sm_rows, sm_macros = small_model_rows(small, base_cells)
+        report["small_models"] = {f"{n}|{p}|{d}": c for (n, p, d), c in small.items()}
+        macros |= sm_macros
+        (GEN / "small_rows.tex").write_text("\n".join(sm_rows) + "\n", encoding="utf-8")
 
     # Reproduction: per-seed accuracy of the earlier (unbatched) runs vs this re-scoring, original prompt.
     repro = []

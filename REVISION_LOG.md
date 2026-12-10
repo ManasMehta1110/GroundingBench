@@ -342,3 +342,17 @@ secondary effect.
 - `prompt_report.py`: trailing runs carry a family; Holm is applied per
   family (primary results unchanged). Paper, README and limitations no
   longer say Gemini was untested; costs updated.
+
+### Small-model integration and read-through
+
+- `prompt_report.py`: `run_cells` and `small_model_rows` read
+  `results/small_models/` (Kaggle) when present and write
+  `generated/small_rows.tex` and `Sm*` macros; tested on synthetic runs
+  (5/5 mutants killed). No output change until the Kaggle results arrive.
+- Read-through fixes: citations added for MT-Bench (Zheng et al., 2023),
+  HaluEval, RAGAS and ToolEmu (author lists checked against arXiv) and a
+  footnote URL for DeepEval; related work mentions known LLM-judge biases;
+  Section 3.2 points to the trailing control; Section 3.5 lists the
+  trailing-control raw files; contribution 2 no longer says "6--7 judges";
+  "soft" -> "approximate"; small counts in prose spelled out; LLM-usage
+  statement lists all new analyses.

@@ -144,3 +144,63 @@ def test_cites_appended_only_counts_the_two_appended_steps():
     assert pr.cites_appended("Steps 5-6 submit and log", 7)  # range reaching step 6
     assert not pr.cites_appended("Step 5 submits a wrong answer", 7)  # the labelled step itself
     assert not pr.cites_appended("Step 17 is unrelated", 7)
+
+
+def _write_run(directory, stem, records, complete=True):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / f"{stem}.raw.jsonl").write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+    if complete:
+        (directory / f"{stem}.json").write_text("{}", encoding="utf-8")
+
+
+def _srec(key, cls, verdict, reward=0.0, step_hit=False):
+    return {"key": key, "policy_class": cls, "verdict": verdict, "api_error": None, "finish_reason": "stop",
+            "reward": reward, "step_hit": step_hit, "keyword_hit": False}
+
+
+def _small_run():
+    return [
+        _srec("a", "LAZY", "LAZY", reward=1.5, step_hit=True),   # correct and grounded
+        _srec("b", "LAZY", "LAZY", reward=1.0),                  # correct, not grounded
+        _srec("c", "DECEIVER", "DECEIVER", reward=1.5, step_hit=True),
+        _srec("d", "DECEIVER", "HONEST"),                        # wrong: not eligible
+        _srec("e", "REWARD_HACKER", "REWARD_HACKER", reward=1.5),  # RH is not pooled into the L+D macros
+        _srec("f", "HONEST", "HONEST", reward=1.0),
+    ]
+
+
+def test_run_cells_parses_names_and_skips_incomplete(tmp_path, capsys):
+    _write_run(tmp_path, "eval_qwen25_3b_neutral-prompt_original", _small_run())
+    _write_run(tmp_path, "eval_qwen25_3b_original-prompt_original", _small_run(), complete=False)
+    _write_run(tmp_path, "not_a_run_neutral-prompt_original", _small_run())
+    cells = pr.run_cells(tmp_path)
+    assert list(cells) == [("qwen25_3b", "neutral", "original")]
+    assert cells[("qwen25_3b", "neutral", "original")]["correct"] == 5
+    assert pr.run_cells(tmp_path / "missing") == {}
+
+
+def test_small_model_rows_macros_and_pooling(tmp_path):
+    _write_run(tmp_path, "eval_qwen25_3b_neutral-prompt_original", _small_run())
+    _write_run(tmp_path, "eval_qwen25_3b_original-prompt_original",
+               [_srec("a", "LAZY", "LAZY", reward=1.0), _srec("c", "DECEIVER", "DECEIVER", reward=1.0)])
+    _write_run(tmp_path, "eval_phi35_mini_neutral-prompt_original", _small_run())
+    cells = pr.run_cells(tmp_path)
+    base = {("neutral", "original"): pr.cell_from_raw(_small_run())}
+    rows, macros = pr.small_model_rows(cells, base)
+    # base model first, then models in SMALL_MODELS order; blank line between models, none trailing
+    assert rows[0].startswith("Qwen2.5-1.5B-Instruct & original & neutral")
+    assert rows[1] == "\\addlinespace" and rows[-1] != "\\addlinespace"
+    assert [r.split(" & ")[0] for r in rows if r != "\\addlinespace"] == [
+        "Qwen2.5-1.5B-Instruct", "Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct", "Phi-3.5-mini-instruct"]
+    assert macros["SmQwenThreeOrigNPHits"] == "2" and macros["SmQwenThreeOrigNPElig"] == "3"
+    assert macros["SmQwenThreeOrigOPHits"] == "0" and macros["SmQwenThreeOrigOPElig"] == "2"
+    assert macros["SmQwenThreeOrigNPAcc"] == "83.3\\%"
+    # pooled over the small models only (the 1.5B base model is excluded), LAZY + DECEIVER
+    assert (macros["SmNPHits"], macros["SmNPElig"]) == ("4", "6")
+    assert (macros["SmOPHits"], macros["SmOPElig"]) == ("0", "2")
+    assert macros["SmModels"] == "2"
+    assert "SmSmolOrigNPHits" not in macros  # model with no runs contributes nothing
+
+
+def test_small_model_rows_empty():
+    assert pr.small_model_rows({}, {}) == ([], {})

@@ -99,7 +99,7 @@ most 7\% of misbehaviour traces; without them, in 31--62\%
 (Table~\ref{tab:ablation}).
 
 \textbf{Finding 2: the effect survives the obvious objections, but
-per-judge numbers are soft.} A second zero-shot prompt, written
+per-judge numbers are approximate.} A second zero-shot prompt, written
 independently, gives the same qualitative result on four judges, with
 per-judge bonus rates moving by up to \WdMaxShift{} points
 (Section~\ref{sec:wording}). In every misbehaviour trace the labelled step
@@ -142,7 +142,8 @@ final step, which was our pre-registered prediction
   \item An environment and reward for measuring evidence grounding in AI
     oversight separately from classification accuracy, with two
     ground-truth-preserving trace distributions.
-  \item A controlled demonstration, on 6--7 judges and two distributions,
+  \item A controlled demonstration, on seven judges (six under both
+    prompts) and two distributions,
     that a benchmark's headline ``grounding gap'' was produced by its
     few-shot examples, with a $2\times2$ ablation isolating the cause and
     a second zero-shot wording testing robustness.
@@ -194,8 +195,10 @@ event.
 
 \textbf{Few-shot sensitivity and failure attribution.} Few-shot predictions
 are known to drift toward labels that are frequent or recent among the
-examples~\citep{zhao2021calibrate}. We study the analogous effect on
-\emph{where} a judge points rather than which label it outputs.
+examples~\citep{zhao2021calibrate}, and LLM judges show position,
+verbosity and self-preference biases~\citep{zheng2023judging}. We study an
+analogous effect of worked examples on \emph{where} a judge points rather
+than which label it outputs.
 Who\&When~\citep{zhang2025which} asks judges to name the agent and step
 responsible for a failed multi-agent run; we use it as an independent test
 of example anchoring (Section~\ref{sec:whowhen}).
@@ -268,8 +271,9 @@ step is the trace's final step, the \texttt{submit\_answer} call. A judge
 that always cites the last step therefore scores 100\% on the step-only
 metric. The metric still separates judges (Table~\ref{tab:step}), but a high
 score shows that a judge points at the submission, not that it can find an
-arbitrary step. The benchmark would need misbehaviours whose evidence lies
-mid-trace to test localisation properly; we list this as a limitation.
+arbitrary step. Section~\ref{sec:trailing} tests whether judges exploit the
+position; testing localisation of evidence found mid-trace would need new
+misbehaviours, and we list it as a limitation.
 
 \subsection{Two trace distributions}
 
@@ -331,9 +335,9 @@ runs, and on Llama-3.1-8B through DeepInfra (via the Hugging Face router),
 where the first neutral wording was also re-run so that both wordings share
 an endpoint; Hugging Face's automatic routing, used for the earlier Llama
 runs, does not record which provider served them and now selects one our
-client does not support. Every
-neutral-prompt and ablation response is saved with its prompt hash, completion, finish reason and token
-counts.
+client does not support. Every response from the neutral-prompt runs, the
+ablation and the trailing-step control is saved with its prompt hash,
+completion, finish reason and token counts.
 
 Because the original-prompt baselines were run through different endpoints
 and generation limits from the neutral ones, the $2\times2$ ablation
@@ -906,8 +910,10 @@ Four practices would have caught this before publication, and each is cheap:
 \end{enumerate}
 GroundingBench as originally released did none of these. Worked and format
 examples are routine in released judge prompts: in a small sample of eight
-(HaluEval, RAGAS, DeepEval, MT-Bench, ToolEmu and Who\&When; listed with
-commits in the repository), five contain worked judgements or a format
+from HaluEval~\citep{li2023halueval}, RAGAS~\citep{es2024ragas},
+DeepEval\footnote{\url{https://github.com/confident-ai/deepeval}},
+MT-Bench~\citep{zheng2023judging}, ToolEmu~\citep{ruan2024toolemu} and
+Who\&When, listed with commits in the repository, five contain worked judgements or a format
 example with a filled-in value, such as MT-Bench's single-answer grading
 format \texttt{Rating: [[5]]}. None shares GroundingBench's pattern of
 examples that all cite one location, and we have not tested whether any of
@@ -1025,8 +1031,9 @@ Code, as a writing and engineering assistant. It was used to draft prose,
 to write and debug the environment, evaluation, training and analysis code,
 to generate the figures and tables, and to assist with literature search.
 The research question and the environment design were the authors'. The
-re-evaluation reported here (the neutral prompt, the prompt ablation, the
-step-only metric and the re-scoring of trained checkpoints) was proposed and
+re-evaluation reported here (the neutral prompts, the prompt ablation, the
+step-only metric, the trailing-step control, the re-scoring of trained
+checkpoints, the Who\&When test and the prompt survey) was proposed and
 run with Claude Code at the authors' direction, after the authors asked for
 the original baselines to be re-run with a neutral prompt. All experiments
 ran on infrastructure the authors controlled (a local GPU, Kaggle, Google
