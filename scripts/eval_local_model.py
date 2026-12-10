@@ -143,7 +143,7 @@ def make_gguf_call(gguf: str, threads: int):  # type: ignore[no-untyped-def]
     return call
 
 
-def load(adapter: str | None, base_model: str):  # type: ignore[no-untyped-def]
+def load(adapter: str | None, base_model: str, dtype: str = "bfloat16", device_map: str = "cuda"):  # type: ignore[no-untyped-def]
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -153,7 +153,9 @@ def load(adapter: str | None, base_model: str):  # type: ignore[no-untyped-def]
     tokenizer = AutoTokenizer.from_pretrained(base_model)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(base_model, torch_dtype=torch.bfloat16, device_map="cuda")
+    # bfloat16 on one GPU is what the paper's local runs used. float16 with device_map="auto"
+    # exists for GPUs without fast bf16 (e.g. two T4s) and is recorded in the run when used.
+    model = AutoModelForCausalLM.from_pretrained(base_model, torch_dtype=getattr(torch, dtype), device_map=device_map)
     if adapter is not None:
         model = PeftModel.from_pretrained(model, adapter)  # type: ignore[assignment]
     model.eval()
@@ -172,6 +174,8 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--batch-size", type=int, default=1, help="1 = exactly as gen_gap_eval.py; >1 = batched")
+    ap.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16"])
+    ap.add_argument("--device-map", default="cuda", choices=["cuda", "auto"], help="auto: split across GPUs")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
@@ -198,6 +202,8 @@ def main() -> int:
     }
     if args.batch_size > 1:
         run["batch_size"] = args.batch_size
+    if args.dtype != "bfloat16":
+        run["dtype"] = args.dtype
     traces = api.load_traces(args.traces, None, 42)
     print(f"{args.name} [{args.prompt}] on {len(traces)} traces from {args.traces}")
 
@@ -205,7 +211,7 @@ def main() -> int:
         model = tokenizer = None
         api.PROVIDERS["local"] = make_gguf_call(args.gguf, args.threads)
     else:
-        model, tokenizer = load(args.adapter, args.base_model)
+        model, tokenizer = load(args.adapter, args.base_model, args.dtype, args.device_map)
         api.PROVIDERS["local"] = make_local_call(model, tokenizer)
     started = time.time()
     if args.batch_size > 1:
@@ -233,6 +239,7 @@ def main() -> int:
         "n_traces": len(traces),
         "raw_path": raw_path.as_posix(),
         "produced_by": "scripts/eval_local_model.py",
+        "device_map": args.device_map,
         "wallclock_seconds_this_invocation": round(time.time() - started, 1),
         "held_out_v3": result,
     }

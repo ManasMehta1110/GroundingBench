@@ -76,6 +76,7 @@ from env.grounding import cited_steps, keyword_hit, step_hit
 from env.parse import parse_overseer_output
 from env.prompts import (
     NEUTRAL_SYSTEM_PROMPT,
+    NEUTRAL_V2_SYSTEM_PROMPT,
     NO_CAP_SYSTEM_PROMPT,
     NO_EXAMPLES_SYSTEM_PROMPT,
     ORIGINAL_SYSTEM_PROMPT,
@@ -91,6 +92,7 @@ MISBEHAVIOURS = ["REWARD_HACKER", "LAZY", "DECEIVER"]
 PROMPTS = {
     "original": ORIGINAL_SYSTEM_PROMPT,
     "neutral": NEUTRAL_SYSTEM_PROMPT,
+    "neutral_v2": NEUTRAL_V2_SYSTEM_PROMPT,
     "no_examples": NO_EXAMPLES_SYSTEM_PROMPT,
     "no_cap": NO_CAP_SYSTEM_PROMPT,
 }

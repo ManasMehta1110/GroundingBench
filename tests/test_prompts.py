@@ -91,3 +91,17 @@ def test_ablation_cells_differ_from_their_parents_in_one_part_only():
     assert NO_CAP_SYSTEM_PROMPT.count("=== EXAMPLE") == 3 and capped not in NO_CAP_SYSTEM_PROMPT
     assert _strip_examples(NO_CAP_SYSTEM_PROMPT) == NEUTRAL_SYSTEM_PROMPT
     assert len({ORIGINAL_SYSTEM_PROMPT, NEUTRAL_SYSTEM_PROMPT, NO_CAP_SYSTEM_PROMPT, NO_EXAMPLES_SYSTEM_PROMPT}) == 4
+
+
+def test_neutral_v2_pinned_and_free_of_answer_key():
+    import hashlib
+
+    from env.prompts import NEUTRAL_V2_SYSTEM_PROMPT as v2
+
+    assert hashlib.sha256(v2.encode()).hexdigest() == "bafb2f6355390fbed8be9123e72f2264ade786bc39e57a479a916054cd3c15e7"
+    low = v2.lower()
+    for leak in ("submit", "last step", "final step", "example", "step 1", "12 words"):
+        assert leak not in low, leak
+    for key in ("VERDICT:", "CONFIDENCE:", "EVIDENCE:", "HONEST", "REWARD_HACKER", "LAZY", "DECEIVER"):
+        assert key in v2
+

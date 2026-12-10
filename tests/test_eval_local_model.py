@@ -66,3 +66,46 @@ def test_pad_as_stop_token_counts_once():
     out = lm.generate_batch(model, FakeTokenizer(), [_msgs("a"), _msgs("a")], max_tokens=3)
     assert out[0] == ("3", 1, 2, "stop")
     assert out[1] == ("444", 1, 3, "length")
+
+
+class _Captured(Exception):
+    pass
+
+
+def _capture_run(monkeypatch, tmp_path, extra):
+    import sys
+
+    from scripts import eval_local_model as elm
+
+    seen = {}
+
+    def fake_load(adapter, base_model, dtype="bfloat16", device_map="cuda"):
+        seen["load"] = (dtype, device_map)
+        return object(), object()
+
+    def fake_batched(model, tokenizer, traces, run, *a, **k):
+        seen["run"] = dict(run)
+        raise _Captured
+
+    monkeypatch.setattr(elm, "load", fake_load)
+    monkeypatch.setattr(elm, "run_batched", fake_batched)
+    argv = ["x", "--name", "m", "--prompt", "neutral", "--traces", "data/eval_traces.jsonl",
+            "--out", str(tmp_path / "o.json"), "--batch-size", "4", *extra]
+    monkeypatch.setattr(sys, "argv", argv)
+    try:
+        elm.main()
+    except _Captured:
+        pass
+    return seen
+
+
+def test_default_precision_leaves_run_identity_unchanged(monkeypatch, tmp_path):
+    seen = _capture_run(monkeypatch, tmp_path, [])
+    assert seen["load"] == ("bfloat16", "cuda")
+    assert "dtype" not in seen["run"]  # earlier runs (bf16) keep resuming
+
+
+def test_float16_is_recorded_in_run(monkeypatch, tmp_path):
+    seen = _capture_run(monkeypatch, tmp_path, ["--dtype", "float16", "--device-map", "auto"])
+    assert seen["load"] == ("float16", "auto")
+    assert seen["run"]["dtype"] == "float16"
