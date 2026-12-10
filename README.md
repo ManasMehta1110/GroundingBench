@@ -1,13 +1,3 @@
----
-title: GroundingBench
-emoji: 🕵️
-colorFrom: indigo
-colorTo: purple
-sdk: docker
-pinned: false
-license: mit
----
-
 # GroundingBench: How Evaluation Design Can Manufacture an Evidence-Grounding Gap in AI Oversight
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
