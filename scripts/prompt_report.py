@@ -207,7 +207,8 @@ def small_model_rows(cells: dict[tuple[str, str, str], dict], base: dict[tuple[s
     rows: list[str] = []
     macros: dict[str, str] = {}
     pooled = {p: [0, 0] for p in ("original", "neutral")}
-    models = [("__base__", "Qwen2.5-1.5B-Instruct", "")] + SMALL_MODELS
+    cell_rates: dict[str, list[float]] = {"original": [], "neutral": []}
+    models =[("__base__", "Qwen2.5-1.5B-Instruct", "")] + SMALL_MODELS
     n_models = 0
     for name, label, tag in models:
         found = False
@@ -228,7 +229,9 @@ def small_model_rows(cells: dict[tuple[str, str, str], dict], base: dict[tuple[s
                 e = sum(cell[c]["eligible"] for c in ld)
                 pooled[prompt][0] += h
                 pooled[prompt][1] += e
-                key = f"Sm{tag}{'Orig' if dist == 'original' else 'Real'}{'OP' if prompt == 'original' else 'NP'}"
+                if e:
+                    cell_rates[prompt].append(h / e)
+                key =f"Sm{tag}{'Orig' if dist == 'original' else 'Real'}{'OP' if prompt == 'original' else 'NP'}"
                 macros |= {
                     f"{key}Hits": str(h), f"{key}Elig": str(e), f"{key}Rate": pct(h / e) if e else "--",
                     f"{key}Acc": pct(cell["correct"] / cell["n"]),
@@ -237,10 +240,15 @@ def small_model_rows(cells: dict[tuple[str, str, str], dict], base: dict[tuple[s
             rows.append("\\addlinespace")
             n_models += bool(tag)
     if n_models:
-        macros["SmModels"] = str(n_models)
+        macros["SmModels"] = WORDS.get(n_models, str(n_models))
         for prompt, ptag in (("original", "OP"), ("neutral", "NP")):
             h, e = pooled[prompt]
             macros |= {f"Sm{ptag}Hits": str(h), f"Sm{ptag}Elig": str(e), f"Sm{ptag}Rate": pct(h / e) if e else "--"}
+            if cell_rates[prompt]:
+                macros |= {
+                    f"Sm{ptag}MinRate": pct(min(cell_rates[prompt])),
+                    f"Sm{ptag}MaxRate": pct(max(cell_rates[prompt])),
+                }
     return rows[:-1], macros
 
 

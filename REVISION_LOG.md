@@ -355,3 +355,29 @@ secondary effect.
   trailing-control raw files; contribution 2 no longer says "6--7 judges";
   "soft" -> "approximate"; small counts in prose spelled out; LLM-usage
   statement lists all new analyses.
+
+### Untrained small models (Kaggle, Dec 10)
+
+- Four untrained instruct models (SmolLM2-1.7B, Qwen2.5-3B, Phi-3.5-mini,
+  Qwen2.5-7B) x two prompts (original, neutral) x two trace sets = 16 runs,
+  `scripts/eval_local_model.py`, float16, greedy, 256 new tokens, batch 16
+  (8 for Phi-3.5 and Qwen2.5-7B), two T4 GPUs, 1 h 45 min, repo commit
+  `ad895a7`. Raw files in `results/small_models/`.
+- Checks on the downloaded files: every trace key present once per run;
+  prompt hashes match `original` and `neutral`; every record re-scored from
+  its completion with the repo's parser and reward reproduces the stored
+  fields, and re-aggregation reproduces each summary exactly; no parse
+  errors or failed calls; truncation 0-39 of 600 (Phi-3.5 neutral highest).
+- `traces_sha256` in these runs is the hash of the committed (LF) trace
+  files; earlier local runs on Windows hashed the CRLF checkout of the same
+  content (`1b93bd54...` / `350e195e...` vs `ae5888af...` / `690320ea...`).
+- Result: pooled LAZY+DECEIVER bonus 11/952 (1.2%) under the three-shot
+  prompt, 291/914 (31.8%) under the neutral prompt; same direction in all
+  eight model x distribution cells. Qwen2.5-7B's local three-shot accuracy
+  on the original set (86/120) is within one trace of the earlier hosted run
+  (85/120).
+- Paper: new Section 4.8 and Table 8; Methods, Reproducibility, baselines
+  caption, claims table, Limitations (Qwen2.5-7B; single base model),
+  abstract, Finding 4, contribution 4 and conclusion updated. Report:
+  `SmNPMinRate`/`SmNPMaxRate`/`SmOPMinRate`/`SmOPMaxRate` added;
+  `SmModels` spelled out.

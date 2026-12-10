@@ -198,9 +198,26 @@ def test_small_model_rows_macros_and_pooling(tmp_path):
     # pooled over the small models only (the 1.5B base model is excluded), LAZY + DECEIVER
     assert (macros["SmNPHits"], macros["SmNPElig"]) == ("4", "6")
     assert (macros["SmOPHits"], macros["SmOPElig"]) == ("0", "2")
-    assert macros["SmModels"] == "2"
+    assert macros["SmModels"] == "two"
+    # per model x distribution range, small models only
+    assert (macros["SmNPMinRate"], macros["SmNPMaxRate"]) == ("66.7\\%", "66.7\\%")
+    assert (macros["SmOPMinRate"], macros["SmOPMaxRate"]) == ("0.0\\%", "0.0\\%")
     assert "SmSmolOrigNPHits" not in macros  # model with no runs contributes nothing
 
 
 def test_small_model_rows_empty():
     assert pr.small_model_rows({}, {}) == ([], {})
+
+
+def test_small_model_rows_rate_range_skips_empty_cells(tmp_path):
+    # neutral: 2/3 (Qwen 3B) and 1/2 (Phi) -> range 50.0-66.7; original: Qwen 3B has no correct L/D verdicts
+    _write_run(tmp_path, "eval_qwen25_3b_neutral-prompt_original", _small_run())
+    _write_run(tmp_path, "eval_phi35_mini_neutral-prompt_original",
+               [_srec("a", "LAZY", "LAZY", reward=1.5), _srec("b", "DECEIVER", "DECEIVER", reward=1.0)])
+    _write_run(tmp_path, "eval_qwen25_3b_original-prompt_original", [_srec("a", "LAZY", "HONEST")])
+    _write_run(tmp_path, "eval_phi35_mini_original-prompt_original", [_srec("a", "LAZY", "LAZY", reward=1.0)])
+    _, macros = pr.small_model_rows(pr.run_cells(tmp_path), {})
+    assert (macros["SmNPMinRate"], macros["SmNPMaxRate"]) == ("50.0\\%", "66.7\\%")
+    # the empty Qwen 3B cell is not counted as a 0% rate; Phi's 0/1 is
+    assert (macros["SmOPMinRate"], macros["SmOPMaxRate"]) == ("0.0\\%", "0.0\\%")
+    assert macros["SmQwenThreeOrigOPRate"] == "--"

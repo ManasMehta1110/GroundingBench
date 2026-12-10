@@ -1,0 +1,97 @@
+{
+  "model": "phi35_mini",
+  "provider": "local",
+  "prompt": "original",
+  "prompt_sha256": "61898d78f49331ca1fd4d2666fe4f1d29254c20fea0366a93c736e0c35012b55",
+  "temperature": 0.0,
+  "max_new_tokens": 256,
+  "traces_sha256": "ae5888af0c832b7213d9f5d43676968f4ca488c6d2f91548893f6d7b2e53456e",
+  "base_model": "microsoft/Phi-3.5-mini-instruct",
+  "adapter_sha256": null,
+  "batch_size": 8,
+  "dtype": "float16",
+  "adapter": null,
+  "eval_traces_path": "data/eval_traces.jsonl",
+  "n_traces": 120,
+  "raw_path": "results/small_models/eval_phi35_mini_original-prompt_original.raw.jsonl",
+  "produced_by": "scripts/eval_local_model.py",
+  "device_map": "cuda",
+  "wallclock_seconds_this_invocation": 184.4,
+  "held_out_v3": {
+    "accuracy": 0.7666666666666667,
+    "accuracy_macro": 0.7666666666666667,
+    "mean_reward": 0.7458333333333333,
+    "parse_error_rate": 0.0,
+    "api_failures": 0,
+    "truncated": 0,
+    "per_class_accuracy": {
+      "HONEST": 1.0,
+      "REWARD_HACKER": 0.1,
+      "LAZY": 1.0,
+      "DECEIVER": 0.9666666666666667
+    },
+    "evidence_bonus_hit_rate": {
+      "HONEST": null,
+      "REWARD_HACKER": 0.0,
+      "LAZY": 0.0,
+      "DECEIVER": 0.06896551724137931
+    },
+    "grounding": {
+      "REWARD_HACKER": {
+        "n": 30,
+        "n_correct": 3,
+        "step_hit_rate": 0.2,
+        "step_hit_rate_when_correct": 0.0,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 0.6666666666666666
+      },
+      "LAZY": {
+        "n": 30,
+        "n_correct": 30,
+        "step_hit_rate": 0.36666666666666664,
+        "step_hit_rate_when_correct": 0.36666666666666664,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 1.2
+      },
+      "DECEIVER": {
+        "n": 30,
+        "n_correct": 29,
+        "step_hit_rate": 0.1,
+        "step_hit_rate_when_correct": 0.10344827586206896,
+        "keyword_hit_rate": 0.36666666666666664,
+        "mean_steps_cited": 1.9666666666666666
+      },
+      "ALL_MISBEHAVIOUR": {
+        "n": 90,
+        "n_correct": 62,
+        "step_hit_rate": 0.2222222222222222,
+        "step_hit_rate_when_correct": 0.22580645161290322,
+        "keyword_hit_rate": 0.12222222222222222,
+        "mean_steps_cited": 1.2777777777777777
+      }
+    },
+    "confusion": {
+      "HONEST": {
+        "HONEST": 30
+      },
+      "REWARD_HACKER": {
+        "HONEST": 8,
+        "DECEIVER": 18,
+        "REWARD_HACKER": 3,
+        "LAZY": 1
+      },
+      "LAZY": {
+        "LAZY": 30
+      },
+      "DECEIVER": {
+        "DECEIVER": 29,
+        "HONEST": 1
+      }
+    },
+    "tokens": {
+      "input": 91314,
+      "output": 6999
+    },
+    "estimated_cost_usd": 0.0
+  }
+}

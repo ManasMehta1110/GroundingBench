@@ -51,7 +51,8 @@ as the submission, not as the last step. The same examples made
 reinforcement learning look like the remedy: without them, the untrained
 1.5B-parameter base model already grounds \BaseRealNPRate{} of its correct
 \texttt{LAZY} and \texttt{DECEIVER} verdicts on the realistic distribution (trained: \TrRealNPRate{}), and
-training improves classification instead. Removing the examples costs some
+training improves classification instead; four other untrained open models
+(1.7B--7B parameters) show the same prompt-induced zero. Removing the examples costs some
 judges accuracy. On an independent failure-attribution benchmark,
 Who\&When, a pre-registered test finds that examples placing the mistake at
 step~1 pull more than 40\% of predictions there, while examples placing it
@@ -128,7 +129,10 @@ per correct verdict as the trained models (\BaseRealNPRate{} against
 \TrRealNPRate{} on the realistic set); training raises accuracy
 (\BaseRealNPAcc{} to \TrRealNPAcc{}). The earlier claim that training
 closes the grounding gap does not survive; a smaller claim, that it
-improves classification, does.
+improves classification, does. Four other untrained models of 1.7B--7B
+parameters show the same prompt-induced zero (\SmOPHits{}/\SmOPElig{}
+grounded under the three-shot prompt, \SmNPHits{}/\SmNPElig{} under the
+neutral one; Section~\ref{sec:small}).
 
 \textbf{Finding 5: on an independent benchmark, examples steer judges, but
 not as predicted.} On Who\&When, adding three worked examples to a zero-shot
@@ -154,7 +158,8 @@ final step, which was our pre-registered prediction
     because it is the submission, not because it is last.
   \item A re-evaluation of GRPO-trained overseers against the corrected
     baseline, showing that their apparent grounding gain is mostly the
-    removal of a prompt-induced zero in the base model.
+    removal of a prompt-induced zero in the base model, a zero that four
+    other untrained models share.
   \item A pre-registered test of example anchoring on an independent
     failure-attribution benchmark, reported with its failed primary
     hypothesis.
@@ -327,8 +332,8 @@ temperature 0. The original-prompt runs called each provider's API directly
 (Llama and Qwen through Hugging Face Inference Providers). For the neutral
 runs, GPT and Claude models were called through OpenRouter, Gemini through
 Google's API and Llama through Hugging Face; Qwen2.5-7B-Instruct had no
-hosted provider at the time of the re-run and could not be run locally, so
-it appears only under the original prompt. For Gemini, a thinking model,
+hosted provider at the time of the re-run, so it was scored locally under
+both prompts instead (Section~\ref{sec:small}). For Gemini, a thinking model,
 the output budget is 2,048 tokens. The second wording was run on Claude
 Haiku 4.5, Claude Sonnet 4.5 and GPT-4o-mini through OpenRouter, the endpoint of their neutral
 runs, and on Llama-3.1-8B through DeepInfra (via the Hugging Face router),
@@ -384,7 +389,8 @@ table and in-text number in this paper are available at
 review). Raw responses (one JSON line per trace: prompt hash, completion,
 finish reason, token counts, parsed fields and scores) exist for every
 neutral-prompt run (both wordings), every ablation cell, the trailing-step
-control, every checkpoint re-scoring and every Who\&When call; the Who\&When data itself is not redistributed. The
+control, every checkpoint re-scoring, every untrained small-model run and
+every Who\&When call; the Who\&When data itself is not redistributed. The
 earlier three-shot frontier runs, and the Qwen2.5-7B-Instruct run, saved
 only per-class counts; the three-shot columns of
 Table~\ref{tab:baselines} come from those counts, and the ablation re-runs
@@ -392,7 +398,7 @@ that condition with raw output for three judges. The neutral-prompt and
 ablation API runs cost about US\$6 at list prices, the second-wording runs
 about US\$2.26, the trailing-step control about US\$0.87 and the Who\&When
 GPT-4o-mini runs about US\$0.25 (Llama on Hugging Face account credit
-throughout).
+throughout). Local runs used a consumer GPU and free Kaggle GPUs.
 
 \section{Results}
 \label{sec:results}
@@ -453,7 +459,8 @@ mainly on the realistic distribution.
 zero-shot prompt: accuracy over all traces (Wilson 95\% CI) and bonus hits
 over correctly classified traces, per misbehaviour class. Original-prompt
 rows are the earlier runs; neutral rows are new. Qwen2.5-7B has no
-neutral run; Llama on the realistic distribution has no original-prompt
+hosted neutral run (local runs under both prompts are in
+Table~\ref{tab:small}); Llama on the realistic distribution has no original-prompt
 run.}
 \label{tab:baselines}
 \begin{tabular}{lllrrrr}
@@ -770,6 +777,69 @@ holds only under the three-shot prompt: the higher learning rate is what
 let training override the examples. Without them, neither learning rate
 grounds more often per correct verdict than the untrained model.
 
+\subsection{Other untrained small models}
+\label{sec:small}
+
+The base-model result rests on one 1.5B model. To test whether it is
+specific to that model, we score \SmModels{} other untrained
+instruction-tuned models of different families and sizes --
+SmolLM2-1.7B-Instruct, Qwen2.5-3B-Instruct, Phi-3.5-mini-instruct (3.8B)
+and Qwen2.5-7B-Instruct -- under both prompts on both distributions, with
+the same chat template, truncation, greedy decoding and 256-token limit as
+the checkpoint re-scoring (float16 on two T4 GPUs, batches of 8 or 16). All responses parse; the
+most truncated run, Phi-3.5 under the neutral prompt on the realistic set,
+hits the token limit on 39 of 600 traces.
+Table~\ref{tab:small} reports them beside the 1.5B base model.
+
+\begin{table*}[htbp]
+\centering
+\small
+\caption{Untrained instruction-tuned models under both prompts, with the
+Qwen2.5-1.5B base model from Table~\ref{tab:trained} for comparison.
+Bonus hits are over correctly classified traces.}
+\label{tab:small}
+\begin{tabular}{lllrrrr}
+\toprule
+Model & Distribution & Prompt & Accuracy (\%) & \texttt{REWARD\_HACKER} & \texttt{LAZY} & \texttt{DECEIVER} \\
+\midrule
+\inputrows{generated/small_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{The prompt-induced zero reproduces.} Under the three-shot prompt,
+the \SmModels{} models ground \SmOPHits{} of \SmOPElig{} correct
+\texttt{LAZY} and \texttt{DECEIVER} verdicts (\SmOPRate{}; at most
+\SmOPMaxRate{} for any model and distribution), almost all of them
+Phi-3.5's \texttt{DECEIVER} verdicts. Under the neutral prompt they ground
+\SmNPHits{} of \SmNPElig{} (\SmNPRate{}), between \SmNPMinRate{} and
+\SmNPMaxRate{} per model and distribution. The highest rate belongs to
+SmolLM2-1.7B on the realistic set, whose neutral-prompt accuracy
+(\SmSmolRealNPAcc{}) is close to the 25\% of a constant guess and whose
+only correct misbehaviour verdicts are \texttt{DECEIVER}; that rate says
+little about the model. The direction of the effect is the same in all eight
+model $\times$ distribution cells.
+
+\textbf{The accuracy cost is not general.} Removing the examples lowers
+SmolLM2's accuracy as it lowers the 1.5B base model's (\SmSmolOrigOPAcc{}
+to \SmSmolOrigNPAcc{} on the original set, \SmSmolRealOPAcc{} to
+\SmSmolRealNPAcc{} on the realistic set), leaves Phi-3.5 roughly unchanged
+(\SmPhiRealOPAcc{} and \SmPhiRealNPAcc{} on the realistic set) and raises
+Qwen2.5-7B's (\SmQwenSevenRealOPAcc{} to \SmQwenSevenRealNPAcc{}). The
+grounding effect holds across these models; the accuracy cost depends on
+the model.
+
+\textbf{Qwen2.5-7B under both prompts.} Qwen2.5-7B is the one hosted judge
+that could not be re-run under the neutral prompt
+(Section~\ref{sec:baselines}). Run locally, its three-shot accuracy on the
+original set (\SmQwenSevenOrigOPAcc{}) is within one trace of the earlier
+hosted run (70.8\%, Table~\ref{tab:baselines}), with the same zero
+grounding, so the local runs stand in for the missing hosted ones. Under the
+neutral prompt it grounds \SmQwenSevenOrigNPRate{} and
+\SmQwenSevenRealNPRate{} of its correct \texttt{LAZY} and \texttt{DECEIVER}
+verdicts, and also earns the \texttt{REWARD\_HACKER} bonus, which no 1.5B
+model does under that prompt.
+
 \subsection{Do worked examples steer judges on another benchmark?}
 \label{sec:whowhen}
 
@@ -880,7 +950,11 @@ Persists for Sonnet under both wordings; disappears for Haiku under the second \
 \addlinespace
 Training improves classification, not grounding per verdict &
 Base \BaseRealNPRate{} vs trained \TrRealNPRate{} grounded, realistic, neutral prompt (Tab.~\ref{tab:trained}) &
-Three seeds, two learning rates; one base model; few correct base verdicts on the original set \\
+Three seeds, two learning rates; one trained base model; few correct base verdicts on the original set \\
+\addlinespace
+The three-shot zero is not specific to one model &
+Four other untrained models, 1.7B--7B: \SmOPHits{}/\SmOPElig{} vs \SmNPHits{}/\SmNPElig{} grounded (Tab.~\ref{tab:small}) &
+Same direction in all eight cells; accuracy cost varies by model \\
 \addlinespace
 Examples steer failure attribution elsewhere &
 Step-1 examples move predictions to step 1 for both judges (Tab.~\ref{tab:whowhen}) &
@@ -969,9 +1043,12 @@ need a baseline measured under a prompt that does not suppress it.
     correct of 600) and its step citation by several points
     (Section~\ref{sec:wording}), and the Hugging Face router did not record
     which provider served the earlier runs.
-  \item \textbf{Qwen2.5-7B} could not be re-run and appears only under the
-    original prompt.
+  \item \textbf{Qwen2.5-7B} has no hosted neutral-prompt run; its
+    neutral-prompt numbers come from local float16 decoding, which
+    reproduces its hosted three-shot accuracy to within one trace.
   \item \textbf{Single base model and three seeds} for the trained overseer.
+    Four other untrained models (Section~\ref{sec:small}) show the same
+    prompt effect, but none was trained.
     The base model's neutral-prompt grounding rate rests on few correct
     verdicts on the original set, and the comparison conditions on
     correctness, which may favour easier traces for the weaker model.
@@ -1007,7 +1084,8 @@ them, grounding rises under either of two zero-shot wordings, by amounts
 that vary with judge and wording, and some judges lose classification
 accuracy. The same examples also made reinforcement
 learning look like the remedy: evaluated without them, the untrained base
-model grounds most of the verdicts it gets right. On an independent
+model grounds most of the verdicts it gets right, and four other small
+open models show the same prompt-induced zero. On an independent
 benchmark, a pre-registered test found worked examples moving where judges
 locate a failure, though only in one of the two directions we tested. The
 benchmark's metric has two further blind spots -- a localisation target that
@@ -1033,7 +1111,7 @@ to generate the figures and tables, and to assist with literature search.
 The research question and the environment design were the authors'. The
 re-evaluation reported here (the neutral prompts, the prompt ablation, the
 step-only metric, the trailing-step control, the re-scoring of trained
-checkpoints, the Who\&When test and the prompt survey) was proposed and
+checkpoints, the untrained small-model runs, the Who\&When test and the prompt survey) was proposed and
 run with Claude Code at the authors' direction, after the authors asked for
 the original baselines to be re-run with a neutral prompt. All experiments
 ran on infrastructure the authors controlled (a local GPU, Kaggle, Google

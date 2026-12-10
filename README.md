@@ -78,7 +78,8 @@ configurations to 32.0%, and to 53.1% for false claims.
 The same examples made reinforcement learning look like the remedy. Without
 them, the untrained 1.5B base model already grounds 92.4% of its correct
 `LAZY` and `DECEIVER` verdicts on the realistic set (trained: 87.5%), and
-training improves classification instead. Removing the examples costs some
+training improves classification instead. Four other untrained open models
+(1.7B–7B) show the same prompt-induced zero. Removing the examples costs some
 judges accuracy.
 
 On an independent failure-attribution benchmark, Who&When, a pre-registered
@@ -207,7 +208,8 @@ Pooled over the 10 neutral configurations: 573/1,974 (29.0%). By class:
   through OpenRouter; their three-shot numbers come from the earlier
   direct-API runs. Re-running the three-shot prompt through OpenRouter for
   Haiku and GPT-4o-mini reproduces the near-zero grounding (Experiment 2).
-- Qwen2.5-7B-Instruct was not re-run (see Limitations).
+- Qwen2.5-7B-Instruct had no hosted provider for the neutral re-run; it was
+  scored locally under both prompts (Experiment 3, other small models).
 - The judges differ. Haiku, Sonnet and Gemini ground most correct
   `DECEIVER` verdicts; GPT-4o grounds none, because it cites the
   corroborating steps rather than the submission. Gemini quotes the `LAZY`
@@ -380,6 +382,50 @@ The earlier claim that training "closes most of the gap" does not survive:
 removing the prompt's examples does most of what training appeared to do
 for grounding. Training does improve classification.
 
+### Other untrained small models
+
+The base-model result rests on one 1.5B model. Four other untrained
+instruction-tuned models (SmolLM2-1.7B, Qwen2.5-3B, Phi-3.5-mini, Qwen2.5-7B)
+were scored under both prompts on both distributions with the same chat
+template, truncation, greedy decoding and 256-token limit (float16 on two
+Kaggle T4 GPUs). Raw responses are in `results/small_models/`.
+
+| Model | Distribution | Prompt | Accuracy | `REWARD_HACKER` | `LAZY` | `DECEIVER` |
+|---|---|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct | original | 3-shot | 55.0% | 0/0 | 0/27 | 0/9 |
+| Qwen2.5-1.5B-Instruct | original | neutral | 38.3% | 0/0 | 5/11 | 3/5 |
+| Qwen2.5-1.5B-Instruct | realistic | 3-shot | 57.7% | 0/0 | 0/127 | 0/69 |
+| Qwen2.5-1.5B-Instruct | realistic | neutral | 38.2% | 0/0 | 56/59 | 17/20 |
+| SmolLM2-1.7B-Instruct | original | 3-shot | 54.2% | 0/23 | 0/27 | 0/0 |
+| SmolLM2-1.7B-Instruct | original | neutral | 33.3% | 0/0 | 0/0 | 6/14 |
+| SmolLM2-1.7B-Instruct | realistic | 3-shot | 40.8% | 0/30 | 0/140 | 0/9 |
+| SmolLM2-1.7B-Instruct | realistic | neutral | 28.5% | 0/0 | 0/0 | 46/50 |
+| Qwen2.5-3B-Instruct | original | 3-shot | 52.5% | 0/0 | 0/30 | 0/4 |
+| Qwen2.5-3B-Instruct | original | neutral | 50.0% | 0/1 | 4/30 | 3/5 |
+| Qwen2.5-3B-Instruct | realistic | 3-shot | 54.7% | 0/0 | 0/150 | 0/28 |
+| Qwen2.5-3B-Instruct | realistic | neutral | 58.7% | 0/5 | 31/149 | 31/86 |
+| Phi-3.5-mini-instruct | original | 3-shot | 76.7% | 0/3 | 0/30 | 2/29 |
+| Phi-3.5-mini-instruct | original | neutral | 75.8% | 1/1 | 10/30 | 25/30 |
+| Phi-3.5-mini-instruct | realistic | 3-shot | 74.5% | 0/2 | 0/150 | 8/145 |
+| Phi-3.5-mini-instruct | realistic | neutral | 74.5% | 1/1 | 24/149 | 61/147 |
+| Qwen2.5-7B-Instruct | original | 3-shot | 71.7% | 0/24 | 0/30 | 0/2 |
+| Qwen2.5-7B-Instruct | original | neutral | 75.8% | 11/29 | 4/30 | 2/2 |
+| Qwen2.5-7B-Instruct | realistic | 3-shot | 70.2% | 0/96 | 0/150 | 1/28 |
+| Qwen2.5-7B-Instruct | realistic | neutral | 79.2% | 6/141 | 26/150 | 18/42 |
+
+- **The prompt-induced zero reproduces.** Pooled over the four models,
+  correct `LAZY` and `DECEIVER` verdicts are grounded 11/952 times (1.2%)
+  under the three-shot prompt and 291/914 times (31.8%) under the neutral
+  prompt; the direction is the same in all eight model × distribution cells.
+  SmolLM2's 46/50 on the realistic set comes from a model near chance
+  accuracy (28.5%) and says little about it.
+- **The accuracy cost is not general.** Removing the examples lowers
+  SmolLM2's accuracy, as it does the 1.5B base model's, leaves Phi-3.5 about
+  unchanged and raises Qwen2.5-7B's (70.2% → 79.2% on the realistic set).
+- **Qwen2.5-7B** had no hosted provider for the neutral re-run. Locally its
+  three-shot accuracy on the original set (71.7%) is within one trace of the
+  earlier hosted run (70.8%), with the same zero grounding.
+
 ## Experiment 4: do worked examples steer judges on another benchmark?
 
 A pre-registered test on data we did not build: Who&When (Zhang et al., ICML
@@ -451,6 +497,12 @@ python scripts/eval_local_model.py \
     --traces data/eval_traces.jsonl --batch-size 16 \
     --out results/repro_ckpt400_neutral.json
 
+# Untrained model of another family (as run on Kaggle, two T4 GPUs)
+python scripts/eval_local_model.py \
+    --base-model Qwen/Qwen2.5-7B-Instruct --name qwen25_7b --prompt neutral \
+    --traces data/eval_traces.jsonl --batch-size 8 --dtype float16 --device-map auto \
+    --out results/small_models/eval_qwen25_7b_neutral-prompt_original.json
+
 # Who&When example-anchoring test (needs a copy of Who&When/Algorithm-Generated
 # at commit b2bae5c of github.com/mingyin1/Agents_Failure_Attribution)
 python scripts/whowhen_anchor.py run --data-dir PATH --arm control \
@@ -469,7 +521,7 @@ python scripts/verify_split.py
 Every neutral-prompt, ablation, re-scoring and Who&When response is
 committed as raw JSONL (`results/neutral/`, `results/prompt_ablation/`,
 `results/ckpt_rescore/`, `results/whowhen_anchor/`, `results/prompt_wording/`,
-`results/trailing_control/`), one line per trace with the prompt hash,
+`results/trailing_control/`, `results/small_models/`), one line per trace with the prompt hash,
 completion, finish reason, token counts, parsed fields and scores. The
 earlier three-shot frontier runs kept only aggregates (`results/eval_*.json`);
 the ablation re-runs that prompt for three judges with raw output.
@@ -480,7 +532,8 @@ on OpenRouter plus \$0.45 for Gemini, and the Who&When GPT-4o-mini runs about \$
 credit throughout).
 The 12-run training grid ran on a single NVIDIA A100 (Google Colab Pro),
 about 80-100 minutes per 400-step run; re-scoring all checkpoints under both
-prompts took about 5 hours on an RTX 3050 laptop GPU.
+prompts took about 5 hours on an RTX 3050 laptop GPU. The four other small
+models ran in about 1 h 45 min on free Kaggle T4 GPUs.
 
 ## Limitations
 
@@ -501,9 +554,11 @@ prompts took about 5 hours on an RTX 3050 laptop GPU.
   this. For Llama, changing the serving provider moved accuracy and step
   citation by several points, and the Hugging Face router did not record
   which provider served the earlier runs.
-- **Qwen2.5-7B-Instruct** could not be re-run (no hosted provider; too large
-  for the local GPU) and appears only under the three-shot prompt.
-- **Trained overseer.** One base model, three seeds. The base model's
+- **Qwen2.5-7B-Instruct** has no hosted neutral-prompt run; its
+  neutral-prompt numbers come from local float16 decoding, which reproduces
+  its hosted three-shot accuracy to within one trace.
+- **Trained overseer.** One base model, three seeds. Four other untrained
+  models show the same prompt effect, but none was trained. The base model's
   neutral-prompt grounding rate rests on few correct verdicts on the original
   set, and comparing rates among correct verdicts may favour easier traces
   for the weaker model. Checkpoints were re-scored with batched greedy
