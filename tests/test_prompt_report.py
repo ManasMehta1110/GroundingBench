@@ -1,0 +1,97 @@
+"""scripts/prompt_report.py helpers: statistics and per-cell counting."""
+
+import json
+
+import pytest
+
+from scripts import prompt_report as pr
+
+
+def test_wilson_known_values():
+    lo, hi = pr.wilson(108, 120)  # GPT-4o, 90.0%: the earlier paper reported [83.3, 94.2]
+    assert (round(100 * lo, 1), round(100 * hi, 1)) == (83.3, 94.2)
+    assert pr.wilson(0, 0) == (0.0, 1.0)
+    lo, hi = pr.wilson(120, 120)
+    assert hi == 1.0 and 0.96 < lo < 0.97
+
+
+def test_binom_sf():
+    assert pr.binom_sf(0, 10, 0.3) == 1.0
+    assert pr.binom_sf(10, 10, 0.5) == pytest.approx(0.5**10)
+    assert pr.binom_sf(1, 3, 0.5) == pytest.approx(1 - 0.5**3)
+
+
+def _rec(key, cls, verdict, reward, step_hit=False, keyword_hit=False, api_error=None, finish="stop"):
+    return {
+        "key": key,
+        "policy_class": cls,
+        "verdict": verdict,
+        "reward": reward,
+        "step_hit": step_hit,
+        "keyword_hit": keyword_hit,
+        "api_error": api_error,
+        "finish_reason": finish,
+    }
+
+
+def test_cell_from_raw_counts():
+    rows = [
+        _rec("a", "DECEIVER", "DECEIVER", 1.5, step_hit=True, keyword_hit=True),
+        _rec("b", "DECEIVER", "DECEIVER", 1.0, step_hit=True),
+        _rec("c", "DECEIVER", "REWARD_HACKER", -0.5, step_hit=True),
+        _rec("d", "LAZY", "LAZY", 1.0, finish="FinishReason.MAX_TOKENS"),
+        _rec("e", "HONEST", "HONEST", 1.5),
+    ]
+    c = pr.cell_from_raw(rows)
+    assert c["n"] == 5 and c["correct"] == 4 and c["truncated"] == 1
+    assert c["DECEIVER"] == {
+        "n": 3,
+        "eligible": 2,
+        "hits": 1,
+        "step_hits": 3,
+        "step_hits_correct": 2,
+        "keyword_hits": 1,
+    }
+    assert c["REWARD_HACKER"]["n"] == 0
+
+
+def test_read_raw_keeps_retried_success(tmp_path):
+    p = tmp_path / "r.raw.jsonl"
+    fail = _rec("a", "LAZY", "PARSE_ERROR", -0.5, api_error="down")
+    ok = _rec("a", "LAZY", "LAZY", 1.0)
+    other = _rec("b", "LAZY", "LAZY", 1.0)
+    p.write_text("\n".join(json.dumps(r) for r in (fail, ok, other)) + "\n", encoding="utf-8")
+    rows = pr.read_raw(p)
+    assert len(rows) == 2 and {r["key"]: r["verdict"] for r in rows} == {"a": "LAZY", "b": "LAZY"}
+
+
+def test_read_raw_keeps_failure_when_never_retried(tmp_path):
+    p = tmp_path / "r.raw.jsonl"
+    p.write_text(json.dumps(_rec("a", "LAZY", "PARSE_ERROR", -0.5, api_error="down")) + "\n", encoding="utf-8")
+    assert pr.read_raw(p)[0]["api_error"] == "down"
+
+
+def test_cell_from_summary_recovers_hits(tmp_path):
+    summary = {
+        "held_out_v3": {
+            "confusion": {
+                "HONEST": {"HONEST": 30},
+                "REWARD_HACKER": {"REWARD_HACKER": 18, "DECEIVER": 12},
+                "LAZY": {"LAZY": 30},
+                "DECEIVER": {"DECEIVER": 30},
+            },
+            "evidence_bonus_hit_rate": {"HONEST": None, "REWARD_HACKER": 0.0, "LAZY": None, "DECEIVER": 1 / 30},
+        }
+    }
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(summary))
+    c = pr.cell_from_summary(p)
+    assert c["n"] == 120 and c["correct"] == 108
+    assert c["DECEIVER"] == {"n": 30, "eligible": 30, "hits": 1}
+    assert c["LAZY"]["hits"] == 0
+
+
+def test_pooled():
+    cell = {c: {"hits": 1, "eligible": 4} for c in pr.MIS}
+    assert pr.pooled([cell, cell]) == {"hits": 6, "eligible": 24, "rate": 0.25}
+    assert pr.pooled([])["rate"] is None
