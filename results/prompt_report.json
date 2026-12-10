@@ -2775,6 +2775,7 @@
     {
       "judge": "Claude Haiku 4.5",
       "tag": "Haiku",
+      "family": "primary",
       "mis_n": 90,
       "step_before": 54,
       "step_after": 70,
@@ -2804,6 +2805,7 @@
     {
       "judge": "Claude Sonnet 4.5",
       "tag": "Sonnet",
+      "family": "primary",
       "mis_n": 90,
       "step_before": 57,
       "step_after": 60,
@@ -2833,6 +2835,7 @@
     {
       "judge": "GPT-4o-mini",
       "tag": "Mini",
+      "family": "primary",
       "mis_n": 90,
       "step_before": 47,
       "step_after": 51,
@@ -2862,6 +2865,7 @@
     {
       "judge": "Llama-3.1-8B",
       "tag": "Llama",
+      "family": "primary",
       "mis_n": 90,
       "step_before": 30,
       "step_after": 45,
@@ -2887,6 +2891,36 @@
         "mis_n": 90
       },
       "p_holm": 0.060221555759198964
+    },
+    {
+      "judge": "Gemini 3.6 Flash",
+      "tag": "Gemini",
+      "family": "extension",
+      "mis_n": 90,
+      "step_before": 90,
+      "step_after": 90,
+      "lost": 0,
+      "gained": 0,
+      "p_two_sided": 1.0,
+      "cites_appended": 0,
+      "acc_before": 120,
+      "acc_after": 120,
+      "n": 120,
+      "bonus_before": {
+        "hits": 40,
+        "eligible": 90,
+        "rate": 0.4444444444444444,
+        "step": 90,
+        "mis_n": 90
+      },
+      "bonus_after": {
+        "hits": 41,
+        "eligible": 90,
+        "rate": 0.45555555555555555,
+        "step": 90,
+        "mis_n": 90
+      },
+      "p_holm": 1.0
     }
   ],
   "batch_check": {

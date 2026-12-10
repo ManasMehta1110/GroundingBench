@@ -3,3 +3,4 @@ gpt4omini exit=0
 claude_haiku exit=0
 claude_sonnet exit=0
 llama31_8b_deepinfra rerun exit=0
+gemini_flash exit=0

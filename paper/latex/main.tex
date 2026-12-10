@@ -105,7 +105,7 @@ per-judge bonus rates moving by up to \WdMaxShift{} points
 (Section~\ref{sec:wording}). In every misbehaviour trace the labelled step
 is the final \texttt{submit\_answer} call, so a judge that always cites the
 last step would score perfectly; a pre-specified control that appends two
-steps after the submission shows that four judges never cite the new final
+steps after the submission shows that five judges never cite the new final
 steps and cite the labelled one at least as often
 (Section~\ref{sec:trailing}). The keyword for \texttt{REWARD\_HACKER} is
 the literal string \texttt{submit\_answer} in all \RHSubmitKeyword{} traces
@@ -386,7 +386,7 @@ only per-class counts; the three-shot columns of
 Table~\ref{tab:baselines} come from those counts, and the ablation re-runs
 that condition with raw output for three judges. The neutral-prompt and
 ablation API runs cost about US\$6 at list prices, the second-wording runs
-about US\$2.26, the trailing-step control about US\$0.42 and the Who\&When
+about US\$2.26, the trailing-step control about US\$0.87 and the Who\&When
 GPT-4o-mini runs about US\$0.25 (Llama on Hugging Face account credit
 throughout).
 
@@ -517,8 +517,8 @@ judge that names the tool often, GPT-4o, accounts for all
 step at all, describing instead the documents the doer failed to read; this
 is a defensible audit that the metric scores as a miss. Gemini cites the
 labelled step on every trace, which, given that the labelled step is always
-the last one, is consistent with but does not demonstrate localisation
-skill.
+the last one, is consistent with but does not by itself demonstrate
+localisation skill; the control in Section~\ref{sec:trailing} tests it.
 
 \begin{table}[htbp]
 \centering
@@ -551,22 +551,26 @@ We re-ran \TlJudges{} judges under the neutral prompt, each through the
 endpoint of its unmodified run, with the analysis fixed in advance: the
 primary measure is the step-only hit rate over the \TlMisN{} misbehaviour
 traces, compared per trace with an exact two-sided McNemar test and Holm
-correction across judges. A judge would count as tracking position if its
+correction across the \TlPrimaryJudges{} judges of the primary family;
+Gemini~3.6 Flash, which the plan allowed as an extension analysed on its
+own, was run after the primary results were in. A judge would count as tracking position if its
 rate fell by more than half and its misses cited the appended steps, and as
 localising if its rate fell by fewer than 10 points.
 
-All four judges localise (Table~\ref{tab:trailing}). None cites an appended
-step in any of the \TlAppendedDen{} misbehaviour responses, and no judge's
-step-only rate falls: pooled, it rises from \TlStepBeforeTotal{} to
+All \TlJudges{} judges localise (Table~\ref{tab:trailing}). None cites an
+appended step in any of the \TlAppendedDen{} misbehaviour responses, and no
+judge's step-only rate falls: pooled, it rises from \TlStepBeforeTotal{} to
 \TlStepAfterTotal{} of \TlAppendedDen{}, most for Claude Haiku
 (\TlHaikuStepBefore{} to \TlHaikuStepAfter{}; Holm $p$ \TlHaikupHolm{}) and
 Llama (\TlLlamaStepBefore{} to \TlLlamaStepAfter{}; Holm $p$ =
 \TlLlamapHolm{}). The appended \texttt{answer\_submitted} event may make the
 submission easier to point at. For these judges, then, citing the labelled
-step reflects identifying the submission, not its position. The control
-does not cover Gemini, the one judge that cites the labelled step on every
-trace, and it does not make the benchmark test evidence found mid-trace:
-the labelled step is still the submission.
+step reflects identifying the submission, not its position. This includes
+Gemini, the judge that cites the labelled step on every unmodified trace
+and the one whose perfect rate most invited the position explanation: it
+cites the labelled step on all \TlGeminiStepAfter{} trailing traces and an
+appended step on none. The control does not make the benchmark test
+evidence found mid-trace: the labelled step is still the submission.
 
 \begin{table*}[htbp]
 \centering
@@ -576,7 +580,8 @@ the labelled step is still the submission.
 ``Before'' is the run on the unmodified traces, ``after'' the run with two
 steps appended after the submission. Step cited is over the 90 misbehaviour
 traces; lost / gained counts traces whose step hit changed; $p$ is exact
-two-sided McNemar, Holm-corrected over the four judges. Bonus hits are over
+two-sided McNemar, Holm-corrected over the four primary judges; Gemini, a
+pre-specified extension, is tested alone. Bonus hits are over
 correctly classified misbehaviour verdicts.}
 \label{tab:trailing}
 \begin{tabular}{lrrrrrrrrr}
@@ -863,7 +868,7 @@ Three judges, original distribution only \\
 \addlinespace
 Judges cite the submission, not the last step &
 0 of \TlAppendedDen{} responses cite an appended step; step citation does not fall (Tab.~\ref{tab:trailing}) &
-Pre-specified; four judges; Gemini not tested; labelled step is still the submission \\
+Pre-specified; five judges incl.\ Gemini; labelled step is still the submission \\
 \addlinespace
 Removing the examples costs accuracy &
 Lower in \AccDropCount{} of \PairedConfigs{} configurations (Tab.~\ref{tab:baselines}) &
@@ -935,9 +940,9 @@ need a baseline measured under a prompt that does not suppress it.
 \begin{itemize}
   \item \textbf{Localisation target.} The labelled step is always the
     submission, and in the released traces the final step. The trailing-step
-    control shows that four judges are not exploiting the position, but
+    control shows that five judges are not exploiting the position, but
     neither metric tests whether a judge can find evidence in the middle of
-    a trace, and Gemini was not included in the control. The Who\&When test uses labels that vary in position,
+    a trace. The Who\&When test uses labels that vary in position,
     but it measures failure attribution, not evidence grounding.
   \item \textbf{Keyword choices.} The \texttt{REWARD\_HACKER} keyword is a
     tool name; the \texttt{DECEIVER} keyword is the first content word of

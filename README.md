@@ -297,13 +297,16 @@ through the same endpoint as its unmodified run.
 | Claude Sonnet 4.5 | 92 / 96 | 57/90 / 60/90 | 2 / 5 | 0.775 | 0/90 |
 | GPT-4o-mini | 105 / 108 | 47/90 / 51/90 | 4 / 8 | 0.775 | 0/90 |
 | Llama-3.1-8B | 91 / 89 | 30/90 / 45/90 | 11 / 26 | 0.060 | 0/90 |
+| Gemini 3.6 Flash (extension) | 120 / 120 | 90/90 / 90/90 | 0 / 0 | 1.000 | 0/90 |
 
-No judge cites an appended step in any of 360 responses, and none cites the
-labelled step less often. By the criteria fixed in advance, all four
-localise the submission rather than the last position. The control leaves
-out Gemini, which cites the labelled step on every trace. It also does not
-make the benchmark test evidence found mid-trace: the labelled step is
-still the submission.
+No judge cites an appended step in any of 450 responses, and none cites the
+labelled step less often. By the criteria fixed in advance, all five
+localise the submission rather than the last position. That includes
+Gemini, which cites the labelled step on every trace and was run after the
+four primary judges, as an extension the plan allowed (Holm p is over the
+four primary judges; Gemini is tested alone). The control does not make the
+benchmark test evidence found mid-trace: the labelled step is still the
+submission.
 
 ### Examples in other judge prompts
 
@@ -473,7 +476,7 @@ the ablation re-runs that prompt for three judges with raw output.
 
 The neutral-prompt and ablation API runs cost about \$6 at list prices, the
 second-wording runs about \$2.26, the trailing-step control about \$0.42
-and the Who&When GPT-4o-mini runs about \$0.25 (Llama on Hugging Face
+on OpenRouter plus \$0.45 for Gemini, and the Who&When GPT-4o-mini runs about \$0.25 (Llama on Hugging Face
 credit throughout).
 The 12-run training grid ran on a single NVIDIA A100 (Google Colab Pro),
 about 80-100 minutes per 400-step run; re-scoring all checkpoints under both
@@ -483,9 +486,8 @@ prompts took about 5 hours on an RTX 3050 laptop GPU.
 
 - **Localisation target.** The labelled step is always the
   `submit_answer` step, and in the released traces the final one. The
-  trailing-step control shows four judges are not exploiting the position,
-  but neither metric tests evidence found mid-trace, and Gemini was not in
-  the control.
+  trailing-step control shows five judges are not exploiting the position,
+  but neither metric tests evidence found mid-trace.
 - **Keyword choices.** The `REWARD_HACKER` keyword is a tool name. The
   `DECEIVER` keyword is the first content word of the claim, often its
   subject rather than its false part (for "The Louvre Museum is ... located

@@ -485,15 +485,18 @@ def main() -> None:
     # --- trailing-step control (results/trailing_control/PREREGISTRATION.md): same judge, same endpoint,
     # unmodified traces vs traces with two bookkeeping steps appended after the submission
     tc = RESULTS / "trailing_control"
-    trailing_runs = [  # (label, macro tag, run on unmodified traces, run on trailing traces)
-        ("Claude Haiku 4.5", "Haiku", RESULTS / "neutral" / "eval_claude_haiku_original_n120",
+    trailing_runs = [  # (label, macro tag, family, run on unmodified traces, run on trailing traces)
+        ("Claude Haiku 4.5", "Haiku", "primary", RESULTS / "neutral" / "eval_claude_haiku_original_n120",
          tc / "eval_claude_haiku_neutral_trailing_n120"),
-        ("Claude Sonnet 4.5", "Sonnet", RESULTS / "neutral" / "eval_claude_sonnet_original_n120",
+        ("Claude Sonnet 4.5", "Sonnet", "primary", RESULTS / "neutral" / "eval_claude_sonnet_original_n120",
          tc / "eval_claude_sonnet_neutral_trailing_n120"),
-        ("GPT-4o-mini", "Mini", RESULTS / "neutral" / "eval_gpt4omini_original_n120",
+        ("GPT-4o-mini", "Mini", "primary", RESULTS / "neutral" / "eval_gpt4omini_original_n120",
          tc / "eval_gpt4omini_neutral_trailing_n120"),
-        ("Llama-3.1-8B", "Llama", wd / "eval_llama31_8b_deepinfra_neutral_original_n120",
+        ("Llama-3.1-8B", "Llama", "primary", wd / "eval_llama31_8b_deepinfra_neutral_original_n120",
          tc / "eval_llama31_8b_deepinfra_neutral_trailing_n120"),
+        # pre-registered extension: analysed as its own family
+        ("Gemini 3.6 Flash", "Gemini", "extension", RESULTS / "neutral" / "eval_gemini_flash_original_n120",
+         tc / "eval_gemini_flash_neutral_trailing_n120"),
     ]
     trail_path = ROOT / "data" / "eval_traces_trailing.jsonl"
     n_steps: dict[str, int] = {}
@@ -503,7 +506,7 @@ def main() -> None:
                 d = json.loads(line)
                 n_steps[f"{d['question_id']}/{d['policy_name']}/{d['policy_variant']}"] = len(d["steps"])
     tl: list[dict] = []
-    for label, tag, before, after in trailing_runs:
+    for label, tag, family, before, after in trailing_runs:
         if not (n_steps and complete(before) and complete(after)):
             continue
         before_by_key = {r["key"]: r for r in read_raw(before.with_suffix(".raw.jsonl"))}
@@ -513,7 +516,7 @@ def main() -> None:
         gained = sum(after_by_key[k]["step_hit"] and not before_by_key[k]["step_hit"] for k in mis)
         ca, cb = cell_from_raw(list(before_by_key.values())), cell_from_raw(list(after_by_key.values()))
         tl.append({
-            "judge": label, "tag": tag, "mis_n": len(mis),
+            "judge": label, "tag": tag, "family": family, "mis_n": len(mis),
             "step_before": sum(before_by_key[k]["step_hit"] for k in mis), "step_after": sum(after_by_key[k]["step_hit"] for k in mis),
             "lost": lost, "gained": gained, "p_two_sided": mcnemar_two_sided(lost, gained),
             "cites_appended": sum(cites_appended(after_by_key[k]["evidence"], n_steps[k]) for k in mis),
@@ -521,11 +524,15 @@ def main() -> None:
             "bonus_before": wcell(ca), "bonus_after": wcell(cb),
         })
     if tl:
-        for t, adj in zip(tl, holm([t["p_two_sided"] for t in tl]), strict=True):
-            t["p_holm"] = adj
+        for fam in {t["family"] for t in tl}:
+            members = [t for t in tl if t["family"] == fam]
+            for t, adj in zip(members, holm([t["p_two_sided"] for t in members]), strict=True):
+                t["p_holm"] = adj
         report["trailing_control"] = tl
         tl_rows = []
         for t in tl:
+            if t["family"] != "primary" and tl_rows and not tl_rows[-1].startswith("\\addlinespace"):
+                tl_rows.append("\\addlinespace")
             ba, bb = t["bonus_before"], t["bonus_after"]
             tl_rows.append(
                 f"{t['judge']} & {t['acc_before']}/{t['n']} & {t['acc_after']}/{t['n']} & "
@@ -541,7 +548,8 @@ def main() -> None:
             }
         (GEN / "trailing_rows.tex").write_text("\n".join(tl_rows) + "\n", encoding="utf-8")
         macros |= {
-            "TlJudges": str(len(tl)), "TlMisN": str(tl[0]["mis_n"]),
+            "TlJudges": str(len(tl)), "TlPrimaryJudges": str(sum(t["family"] == "primary" for t in tl)),
+            "TlMisN": str(tl[0]["mis_n"]),
             "TlAppendedTotal": str(sum(t["cites_appended"] for t in tl)),
             "TlAppendedDen": f"{sum(t['mis_n'] for t in tl):,}".replace(",", "{,}"),
             "TlStepBeforeTotal": str(sum(t["step_before"] for t in tl)),

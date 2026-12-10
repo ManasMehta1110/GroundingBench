@@ -332,3 +332,13 @@ secondary effect.
   "most frontier judges ground most DECEIVER verdicts" (now: the Claude and
   Gemini judges). 16 pages, no warnings.
 - README abstract rewritten to match; survey subsection added.
+
+### Gemini trailing-step control
+
+- Run after the four primary judges, as the extension the analysis plan
+  allowed (own family, no correction across families). Google API, $0.45,
+  0 failures. Step citation 90/90 -> 90/90, 0/90 cite an appended step,
+  accuracy 120/120 both runs. All five judges "localise".
+- `prompt_report.py`: trailing runs carry a family; Holm is applied per
+  family (primary results unchanged). Paper, README and limitations no
+  longer say Gemini was untested; costs updated.
