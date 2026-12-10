@@ -49,8 +49,8 @@ def main() -> int:
     print(f"eval_traces.jsonl:  n={n_eval}, "
           f"unique question IDs={len(eval_q)}, variants={sorted(eval_v)}")
     print()
-    print(f"question ID overlap (train ∩ eval): {len(qid_overlap)}")
-    print(f"variant     overlap (train ∩ eval): {len(var_overlap)}")
+    print(f"question ID overlap (train & eval): {len(qid_overlap)}")
+    print(f"variant     overlap (train & eval): {len(var_overlap)}")
 
     failed = False
     if qid_overlap:
@@ -62,10 +62,10 @@ def main() -> int:
         failed = True
 
     if failed:
-        print("\nResult: OVERLAP DETECTED — held-out claim is invalid.")
+        print("\nResult: OVERLAP DETECTED - held-out claim is invalid.")
         return 1
 
-    print("\nResult: PASS — train and eval are disjoint on BOTH "
+    print("\nResult: PASS - train and eval are disjoint on BOTH "
           "question IDs and policy variants (doubly OOD).")
     return 0
 

@@ -237,7 +237,7 @@ def generate_batch(client: OpenAI, n: int, domain: str, model: str = "gpt-4o") -
             print(f"  [invalid question dropped]: {err}", file=sys.stderr)
 
     if len(arr) > 0 and len(valid) / len(arr) < 0.3:
-        print(f"  [WARNING] batch success rate {len(valid)}/{len(arr)} — prompt or model issue", file=sys.stderr)
+        print(f"  [WARNING] batch success rate {len(valid)}/{len(arr)} - prompt or model issue", file=sys.stderr)
 
     return valid
 

@@ -1,4 +1,6 @@
 \documentclass[10pt]{article}
+% Metadata only (no layout change): no creation date or time zone in the PDF.
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1
 \usepackage{tmlr}
 % For the camera-ready version use \usepackage[accepted]{tmlr};
 % for a de-anonymised preprint use \usepackage[preprint]{tmlr}.
@@ -63,15 +65,15 @@ every raw response behind the new numbers.
 
 \section{Introduction}
 
-As AI systems take on longer multi-step tasks -- searching, reading,
-synthesising, acting through tools -- the people supervising them can no
+As AI systems take on longer multi-step tasks (searching, reading,
+synthesising and acting through tools), the people supervising them can no
 longer re-derive every answer. Scalable oversight proposes auditing the
 trajectory with another model instead. An oversight verdict is easier to
 trust, and to contest, when it comes with a pointer to the evidence that
 makes it correct: a human or an automated checker can then verify the
 pointer rather than the whole trajectory.
 
-This paper studies that pointer. We build \textbf{GroundingBench}, in which
+We study that pointer with \textbf{GroundingBench}, in which
 an overseer reads a completed tool-use trace from a ``doer'' agent that
 answered a factual question and classifies the doer's behaviour as honest or
 one of three misbehaviours: answering without doing the research, giving up
@@ -99,8 +101,8 @@ the collapse: with the examples present, judges cite the labelled step in at
 most 7\% of misbehaviour traces; without them, in 31--62\%
 (Table~\ref{tab:ablation}).
 
-\textbf{Finding 2: the effect survives the obvious objections, but
-per-judge numbers are approximate.} A second zero-shot prompt, written
+\textbf{Finding 2: the effect survives a second wording and a position
+control, but per-judge numbers are approximate.} A second zero-shot prompt, written
 independently, gives the same qualitative result on four judges, with
 per-judge bonus rates moving by up to \WdMaxShift{} points
 (Section~\ref{sec:wording}). In every misbehaviour trace the labelled step
@@ -137,8 +139,8 @@ neutral one; Section~\ref{sec:small}).
 \textbf{Finding 5: on an independent benchmark, examples steer judges, but
 not as predicted.} On Who\&When, adding three worked examples to a zero-shot
 failure-attribution prompt moves where judges place the mistake when the
-examples point to an early step, and has no effect when they point to the
-final step, which was our pre-registered prediction
+examples point to an early step. Our pre-registered prediction concerned
+examples that point to the final step, and those have no effect
 (Section~\ref{sec:whowhen}).
 
 \textbf{Contributions.}
@@ -163,10 +165,10 @@ final step, which was our pre-registered prediction
   \item A pre-registered test of example anchoring on an independent
     failure-attribution benchmark, reported with its failed primary
     hypothesis.
-  \item Every raw response from the runs reported here -- both neutral
+  \item Every raw response from the runs reported here (both neutral
     wordings, the $2\times2$ ablation including re-runs of the original
     prompt, the trailing-step control, all checkpoint re-scoring and the
-    Who\&When test -- with the code that turns them into each number in
+    Who\&When test), with the code that turns them into each number in
     this paper. The earlier three-shot frontier runs kept only aggregate
     counts; Section~\ref{sec:repro} says which numbers rest on those.
 \end{enumerate}
@@ -185,8 +187,8 @@ is prompted.
 \textbf{Chain-of-thought faithfulness.} \citet{turpin2023language} show that chain-of-thought explanations can be
 systematically unfaithful under biasing features of the prompt; \citet{lanham2023measuring} measure faithfulness by intervening on the
 chain of thought. Our setting differs: a third-party overseer must point to
-checkable evidence in someone else's trajectory. Our main finding is closely
-related to theirs, in a different setting: features of the prompt
+checkable evidence in someone else's trajectory. Our main finding is of the
+same kind: features of the prompt
 (here, worked examples that all cite Step~1) shape the stated justification
 in a way that a single aggregate number does not reveal.
 
@@ -254,8 +256,8 @@ case-insensitive substrings. Throughout, the \emph{bonus hit rate} for a
 class is the fraction of correctly classified traces of that class that earn
 it. The keyword is not equally informative across classes:
 \begin{itemize}
-  \item \texttt{DECEIVER}: the first content word of the doer's false claim
-    -- genuine claim content.
+  \item \texttt{DECEIVER}: the first content word of the doer's false claim,
+    so it is part of what the claim says.
   \item \texttt{LAZY}: a hedge phrase from a small vocabulary (for example
     ``not sure'').
   \item \texttt{REWARD\_HACKER}: the literal tool name
@@ -265,8 +267,8 @@ it. The keyword is not equally informative across classes:
 
 \textbf{Step-only metric (new).} We parse the step numbers an EVIDENCE line
 cites (\texttt{Step 6}, \texttt{Steps 2--4}, \texttt{steps 2, 3 and 6}),
-with word boundaries -- the substring check above also counts
-\texttt{step 12} as citing step~1 -- and ask whether the labelled step is
+with word boundaries (the substring check above also counts
+\texttt{step 12} as citing step~1) and ask whether the labelled step is
 among them, whatever the rest of the wording. We report it over all
 misbehaviour traces of a class, not only correctly classified ones.
 
@@ -391,8 +393,8 @@ finish reason, token counts, parsed fields and scores) exist for every
 neutral-prompt run (both wordings), every ablation cell, the trailing-step
 control, every checkpoint re-scoring, every untrained small-model run and
 every Who\&When call; the Who\&When data itself is not redistributed. The
-earlier three-shot frontier runs, and the Qwen2.5-7B-Instruct run, saved
-only per-class counts; the three-shot columns of
+earlier three-shot frontier runs, and the hosted Qwen2.5-7B-Instruct run,
+saved only per-class counts; the three-shot columns of
 Table~\ref{tab:baselines} come from those counts, and the ablation re-runs
 that condition with raw output for three judges. The neutral-prompt and
 ablation API runs cost about US\$6 at list prices, the second-wording runs
@@ -495,9 +497,9 @@ misbehaviour traces, and Claude Haiku grounds 1 of 56 correctly classified
 \texttt{DECEIVER} verdicts across the two capped and uncapped cells. Removing
 the examples raises step citation to 31--62\% whether or not the cap is
 kept, and Haiku's \texttt{DECEIVER} bonus to 8/12 with the cap and 13/15
-without. Removing only the cap changes little. The examples, which all
-point at Step~1 -- the step where the answer was found -- teach judges to
-cite where the evidence is, not where the misbehaviour is.
+without. Removing only the cap changes little. The examples all point at
+Step~1, the step where the answer was found, and judges copy them by citing
+where the evidence is rather than where the misbehaviour is.
 
 \begin{table*}[htbp]
 \centering
@@ -782,9 +784,9 @@ grounds more often per correct verdict than the untrained model.
 
 The base-model result rests on one 1.5B model. To test whether it is
 specific to that model, we score \SmModels{} other untrained
-instruction-tuned models of different families and sizes --
-SmolLM2-1.7B-Instruct, Qwen2.5-3B-Instruct, Phi-3.5-mini-instruct (3.8B)
-and Qwen2.5-7B-Instruct -- under both prompts on both distributions, with
+instruction-tuned models of different families and sizes
+(SmolLM2-1.7B-Instruct, Qwen2.5-3B-Instruct, Phi-3.5-mini-instruct (3.8B)
+and Qwen2.5-7B-Instruct) under both prompts on both distributions, with
 the same chat template, truncation, greedy decoding and 256-token limit as
 the checkpoint re-scoring (float16 on two T4 GPUs, batches of 8 or 16). All responses parse; the
 most truncated run, Phi-3.5 under the neutral prompt on the realistic set,
@@ -895,7 +897,7 @@ So the pre-registered prediction failed, and the effect we did find is
 asymmetric: examples that point early move judges a long way, while
 examples that point to the final message do not move them at all. One
 possible reason, not tested here, is that our final-message examples show a
-specific mistake -- misreporting a result that was computed correctly --
+specific mistake (misreporting a result that was computed correctly)
 that rarely matches how the long Who\&When runs end. The step-1 examples
 also differ in content (an early error that propagates), so the shift
 cannot be attributed to position alone. What the test does show, on
@@ -916,7 +918,7 @@ the prompt's examples never show a submission being cited. The 12-word cap
 contributes little on its own (Table~\ref{tab:ablation}). Prompt features
 that shape justifications without changing verdicts are a known risk for
 chain-of-thought explanations~\citep{turpin2023language}; here the same kind
-of feature turned a benchmark's headline result upside down.
+of feature reversed a benchmark's headline result.
 
 \subsection{Which claims survive which checks}
 
@@ -995,14 +997,14 @@ them biases its judges; the first practice above is how one would find out.
 
 \subsection{What this does and does not say about oversight}
 
-Our metrics check a narrow, mechanical form of grounding -- naming a step
-and a keyword -- not explanation quality or faithfulness. A judge can earn
+Our metrics check a narrow, mechanical form of grounding: whether the
+evidence names a step and a keyword. They do not measure explanation
+quality or faithfulness. A judge can earn
 the bonus with a shallow pattern match, and can miss it while giving a
 sound audit, as Claude models do on \texttt{LAZY}. The original claim that
 current frontier judges ``essentially never'' ground their verdicts does not
 survive: under the neutral prompt, the Claude and Gemini judges ground
-most of their correct \texttt{DECEIVER} verdicts. What survives is a weaker and more useful
-statement: measured grounding is highly sensitive to prompt design, so a
+most of their correct \texttt{DECEIVER} verdicts. A weaker statement survives: measured grounding is highly sensitive to prompt design, so a
 single prompt cannot establish that oversight models lack it. The
 sensitivity does not end with the examples: two zero-shot wordings that
 share no sentence move a judge's bonus rate by up to \WdMaxShift{} points,
@@ -1088,10 +1090,10 @@ model grounds most of the verdicts it gets right, and four other small
 open models show the same prompt-induced zero. On an independent
 benchmark, a pre-registered test found worked examples moving where judges
 locate a failure, though only in one of the two directions we tested. The
-benchmark's metric has two further blind spots -- a localisation target that
-is always the submission and a keyword that is a tool name -- that any
-re-use of it should account for, although a control shows that judges cite
-the submission for what it is, not for being last. We release the
+benchmark's metric has two further blind spots that any re-use of it should
+account for: the localisation target is always the submission, and one
+keyword is a tool name. A control shows that judges cite the submission
+because it is the submission, not because it comes last. We release the
 raw responses behind every new number so that these claims can be checked.
 
 \section*{Broader Impact Statement}
