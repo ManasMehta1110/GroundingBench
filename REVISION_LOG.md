@@ -236,8 +236,7 @@ secondary effect.
   "every raw response" claims now say which numbers rest on aggregate-only
   files. Compiles to 12 pages, no warnings.
 - README: rewritten to match (Experiments 1-4, limitations, costs).
-- Authorship: the paper is single-author (the names in BLOG.md belong to a
-  separate hackathon project).
+- Authorship: the paper is single-author.
 
 ### Second neutral wording (prompt = neutral_v2, T = 0)
 

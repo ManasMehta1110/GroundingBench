@@ -517,7 +517,6 @@ _LANDING_HTML = """<!doctype html>
   <h2>Links</h2>
   <ul class=\"links\">
     <li><a href=\"https://github.com/ManasMehta1110/GroundingBench\" target=\"_blank\" rel=\"noopener\">GitHub repository</a></li>
-    <li><a href=\"https://github.com/ManasMehta1110/GroundingBench/blob/main/BLOG.md\" target=\"_blank\" rel=\"noopener\">Technical writeup</a></li>
     <li><a href=\"/docs\">OpenAPI docs (Swagger UI)</a></li>
     <li><a href=\"/openapi.json\">openapi.json</a></li>
   </ul>

@@ -50,7 +50,7 @@ Example
         --model gemini-3.6-flash --provider gemini --prompt neutral \\
         --traces data/eval_traces.jsonl \\
         --out results/neutral/eval_gemini_flash_pilot5.json \\
-        --env-file ../snitch-env/.env --limit 5
+        --env-file path/to/.env --limit 5
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ GPU, one trace at a time. Only the system prompt changes with ``--prompt``.
 
 Example
 -------
-    python scripts/eval_local_model.py --adapter ../snitch-env/checkpoints/original_seed1_lr2e5 \\
+    python scripts/eval_local_model.py --adapter checkpoints/original_seed1_lr2e5 \\
         --name original_seed1_lr2e5 --prompt neutral --traces data/eval_traces.jsonl \\
         --out results/neutral/eval_ckpt_original_seed1_lr2e5_original_n120.json
 """

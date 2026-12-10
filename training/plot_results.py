@@ -5,7 +5,7 @@ Usage:
 
 Note: data/training_log_smoketest.json is the 50-step CPU smoke-test log,
 NOT the 400-step headline run. The headline run's curves come from the Colab
-notebook's trainer_state.json and are visualized in figures/training_curves.png.
+run's trainer_state.json and are visualized in figures/training_curves.png.
 """
 from __future__ import annotations
 
