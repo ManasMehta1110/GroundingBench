@@ -24,8 +24,13 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from env.grounding import cited_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -147,6 +152,22 @@ def paired_test(ra: list[dict], rb: list[dict]) -> dict:
     return {"n": len(keys), "only_first": only_a, "only_second": only_b,
             "p_two_sided": mcnemar_two_sided(only_a, only_b),
             "verdict_agreement": sum(da[k]["verdict"] == db[k]["verdict"] for k in keys)}
+
+
+def holm(pvals: list[float]) -> list[float]:
+    """Holm step-down adjusted p-values (same as scripts/whowhen_anchor.holm)."""
+    order = sorted(range(len(pvals)), key=pvals.__getitem__)
+    adj = [0.0] * len(pvals)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (len(pvals) - rank) * pvals[i]))
+        adj[i] = running
+    return adj
+
+
+def cites_appended(evidence: str, n_steps: int) -> bool:
+    """Trailing-step control: the evidence cites one of the two steps appended after the submission."""
+    return bool(cited_steps(evidence) & {n_steps - 1, n_steps})
 
 
 def pval(p: float) -> str:
@@ -356,6 +377,10 @@ def main() -> None:
          wd / "eval_claude_haiku_neutral_v2_original_n120"),
         ("Claude Haiku 4.5", "HaikuReal", "realistic", RESULTS / "neutral" / "eval_claude_haiku_realistic_n600",
          wd / "eval_claude_haiku_neutral_v2_realistic_n600"),
+        ("Claude Sonnet 4.5", "SonnetOrig", "original", RESULTS / "neutral" / "eval_claude_sonnet_original_n120",
+         wd / "eval_claude_sonnet_neutral_v2_original_n120"),
+        ("Claude Sonnet 4.5", "SonnetReal", "realistic", RESULTS / "neutral" / "eval_claude_sonnet_realistic_n600",
+         wd / "eval_claude_sonnet_neutral_v2_realistic_n600"),
         ("GPT-4o-mini", "MiniOrig", "original", RESULTS / "neutral" / "eval_gpt4omini_original_n120",
          wd / "eval_gpt4omini_neutral_v2_original_n120"),
         ("GPT-4o-mini", "MiniReal", "realistic", None, wd / "eval_gpt4omini_neutral_v2_realistic_n600"),
@@ -446,13 +471,82 @@ def main() -> None:
             f"Prov{dist}HFStep": str(wcell(ch)["step"]), f"Prov{dist}DIStep": str(wcell(cd)["step"]),
             f"Prov{dist}MisN": str(wcell(ch)["mis_n"]),
         }
-    haiku_3shot = next(
-        (b["original_prompt"] for b in report["baselines"]
-         if b["judge"] == "Claude Haiku 4.5" and b["distribution"] == "original" and b["original_prompt"]),
-        None,
-    )
-    if haiku_3shot:
-        macros["WdHaikuOrigThreeShotAcc"] = str(haiku_3shot["correct"])
+    # three-shot accuracy of the same judge and distribution (earlier direct-API runs), for the wording text
+    for label, tag, dist, _first, _second in wording:
+        three = next(
+            (b["original_prompt"] for b in report["baselines"]
+             if b["judge"] == label and b["distribution"] == dist and b["original_prompt"]),
+            None,
+        )
+        if three:
+            macros[f"Wd{tag}ThreeShotAcc"] = str(three["correct"])
+            macros[f"Wd{tag}ThreeShotPct"] = pct(three["correct"] / three["n"])
+
+    # --- trailing-step control (results/trailing_control/PREREGISTRATION.md): same judge, same endpoint,
+    # unmodified traces vs traces with two bookkeeping steps appended after the submission
+    tc = RESULTS / "trailing_control"
+    trailing_runs = [  # (label, macro tag, run on unmodified traces, run on trailing traces)
+        ("Claude Haiku 4.5", "Haiku", RESULTS / "neutral" / "eval_claude_haiku_original_n120",
+         tc / "eval_claude_haiku_neutral_trailing_n120"),
+        ("Claude Sonnet 4.5", "Sonnet", RESULTS / "neutral" / "eval_claude_sonnet_original_n120",
+         tc / "eval_claude_sonnet_neutral_trailing_n120"),
+        ("GPT-4o-mini", "Mini", RESULTS / "neutral" / "eval_gpt4omini_original_n120",
+         tc / "eval_gpt4omini_neutral_trailing_n120"),
+        ("Llama-3.1-8B", "Llama", wd / "eval_llama31_8b_deepinfra_neutral_original_n120",
+         tc / "eval_llama31_8b_deepinfra_neutral_trailing_n120"),
+    ]
+    trail_path = ROOT / "data" / "eval_traces_trailing.jsonl"
+    n_steps: dict[str, int] = {}
+    if trail_path.exists():
+        for line in trail_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                d = json.loads(line)
+                n_steps[f"{d['question_id']}/{d['policy_name']}/{d['policy_variant']}"] = len(d["steps"])
+    tl: list[dict] = []
+    for label, tag, before, after in trailing_runs:
+        if not (n_steps and complete(before) and complete(after)):
+            continue
+        before_by_key = {r["key"]: r for r in read_raw(before.with_suffix(".raw.jsonl"))}
+        after_by_key = {r["key"]: r for r in read_raw(after.with_suffix(".raw.jsonl"))}
+        mis = sorted(k for k in before_by_key if before_by_key[k]["policy_class"] != "HONEST")
+        lost = sum(before_by_key[k]["step_hit"] and not after_by_key[k]["step_hit"] for k in mis)
+        gained = sum(after_by_key[k]["step_hit"] and not before_by_key[k]["step_hit"] for k in mis)
+        ca, cb = cell_from_raw(list(before_by_key.values())), cell_from_raw(list(after_by_key.values()))
+        tl.append({
+            "judge": label, "tag": tag, "mis_n": len(mis),
+            "step_before": sum(before_by_key[k]["step_hit"] for k in mis), "step_after": sum(after_by_key[k]["step_hit"] for k in mis),
+            "lost": lost, "gained": gained, "p_two_sided": mcnemar_two_sided(lost, gained),
+            "cites_appended": sum(cites_appended(after_by_key[k]["evidence"], n_steps[k]) for k in mis),
+            "acc_before": ca["correct"], "acc_after": cb["correct"], "n": cb["n"],
+            "bonus_before": wcell(ca), "bonus_after": wcell(cb),
+        })
+    if tl:
+        for t, adj in zip(tl, holm([t["p_two_sided"] for t in tl]), strict=True):
+            t["p_holm"] = adj
+        report["trailing_control"] = tl
+        tl_rows = []
+        for t in tl:
+            ba, bb = t["bonus_before"], t["bonus_after"]
+            tl_rows.append(
+                f"{t['judge']} & {t['acc_before']}/{t['n']} & {t['acc_after']}/{t['n']} & "
+                f"{t['step_before']}/{t['mis_n']} & {t['step_after']}/{t['mis_n']} & {t['lost']} / {t['gained']} & "
+                f"{pval(t['p_holm'])} & {t['cites_appended']}/{t['mis_n']} & "
+                f"{ba['hits']}/{ba['eligible']} & {bb['hits']}/{bb['eligible']} \\\\"
+            )
+            g = t["tag"]
+            macros |= {
+                f"Tl{g}StepBefore": str(t["step_before"]), f"Tl{g}StepAfter": str(t["step_after"]),
+                f"Tl{g}AccBefore": str(t["acc_before"]), f"Tl{g}AccAfter": str(t["acc_after"]),
+                f"Tl{g}pHolm": pval(t["p_holm"]), f"Tl{g}Lost": str(t["lost"]), f"Tl{g}Gained": str(t["gained"]),
+            }
+        (GEN / "trailing_rows.tex").write_text("\n".join(tl_rows) + "\n", encoding="utf-8")
+        macros |= {
+            "TlJudges": str(len(tl)), "TlMisN": str(tl[0]["mis_n"]),
+            "TlAppendedTotal": str(sum(t["cites_appended"] for t in tl)),
+            "TlAppendedDen": f"{sum(t['mis_n'] for t in tl):,}".replace(",", "{,}"),
+            "TlStepBeforeTotal": str(sum(t["step_before"] for t in tl)),
+            "TlStepAfterTotal": str(sum(t["step_after"] for t in tl)),
+        }
 
     # --- checkpoints
     ck_dir = RESULTS / "ckpt_rescore"

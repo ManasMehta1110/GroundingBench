@@ -31,48 +31,33 @@
 \maketitle
 
 \begin{abstract}
-Scalable oversight delegates judgment of an AI agent's behaviour to another
-model, and that delegation is easier to trust when the overseer's verdict
-comes with evidence a third party can check. We introduce GroundingBench, an
-environment in which an overseer classifies a completed tool-use trace as
-honest or one of three misbehaviours and is scored separately on the verdict
-and on whether its cited evidence names the labelled trace step and keyword.
-Under the benchmark's original three-shot prompt, \OrigConfigs{} judge
-$\times$ distribution configurations (7 models, 5 organisations, two
-independently built trace distributions) ground \OrigHits{} of
-\OrigEligible{} correctly classified misbehaviour verdicts (\OrigRate{}), a
-result that reads as a near-universal grounding gap. It is mostly an
-artefact of the evaluation. Removing the prompt's three worked examples,
-all of which cite Step~1, together with a 12-word cap on the evidence line,
-raises grounding on the same \PairedConfigs{} paired configurations from
-\PairedOrigHits{}/\PairedOrigEligible{} to
-\PairedNeutHits{}/\PairedNeutEligible{} (\PairedNeutRate{}), and to
-\NeutDecRate{} for the class whose evidence is the content of a false claim.
-A $2\times2$ ablation on three judges attributes the collapse to the
-examples, not to the length cap, and a second, independently written
-zero-shot prompt gives the same picture on three judges, though per-judge
-rates move by up to \WdMaxShift{} points between the two wordings. Two
-properties of the metric shape what
-remains: the labelled step is the final step in all \LastStepTraces{}
-misbehaviour traces, so step localisation has a trivial ceiling, and one
-class's keyword is a literal tool name that judges rarely write
-(\NeutRHLiteral{} of \NeutRHN{} responses) even when they cite the labelled
-step (\NeutRHStepHits{} of \NeutRHN{}). Removing the examples is not free:
-accuracy falls in \AccDropCount{} of \PairedConfigs{} configurations, by up
-to \AccDropMax{} points, almost entirely at the boundary between two
-misbehaviour classes, and part of that loss is specific to the wording.
-Re-scoring GRPO-trained 1.5B-parameter overseers
-under both prompts changes the training result too: without the examples,
-the untrained base model already grounds \BaseRealNPRate{} of its correct
-\texttt{LAZY} and \texttt{DECEIVER} verdicts on the realistic set (trained:
-\TrRealNPRate{}), so training improves classification rather than
-grounding per verdict. A pre-registered test on an independent
-failure-attribution benchmark, Who\&When, gives a mixed result: examples
-that place the mistake in the final message have no effect, while examples
-that place it at step 1 move more than 40\% of predictions there. We release
-the raw responses behind every new number. Grounding benchmarks for
-oversight need prompt ablations and keyword-free localisation metrics before
-their headline numbers can be trusted.
+Worked examples in an evaluation prompt can manufacture both a capability
+gap and its apparent fix. We show this on GroundingBench, an environment in
+which an AI overseer classifies a completed tool-use trace as honest or one
+of three misbehaviours and is scored separately on the verdict and on
+whether its cited evidence names the labelled trace step and keyword. Under
+the benchmark's original three-shot prompt, \OrigConfigs{} judge $\times$
+distribution configurations (7 models, 5 organisations) ground
+\OrigHits{} of \OrigEligible{} correctly classified misbehaviour verdicts
+(\OrigRate{}). The three examples all cite Step~1, which is never the
+labelled step. Removing them, together with a 12-word cap on the evidence
+line, raises grounding on the \PairedConfigs{} paired configurations to
+\PairedNeutRate{}, and to \NeutDecRate{} for false claims. A $2\times2$
+ablation isolates the examples as the cause; a second, independently written
+zero-shot prompt reproduces the effect on four judges, although per-judge
+rates move by up to \WdMaxShift{} points; and a pre-specified control that
+moves the labelled step off the end of the trace shows that judges cite it
+as the submission, not as the last step. The same examples made
+reinforcement learning look like the remedy: without them, the untrained
+1.5B-parameter base model already grounds \BaseRealNPRate{} of its correct
+\texttt{LAZY} and \texttt{DECEIVER} verdicts on the realistic distribution (trained: \TrRealNPRate{}), and
+training improves classification instead. Removing the examples costs some
+judges accuracy. On an independent failure-attribution benchmark,
+Who\&When, a pre-registered test finds that examples placing the mistake at
+step~1 pull more than 40\% of predictions there, while examples placing it
+at the end have no effect. Grounding evaluations need prompt ablations and
+position controls before their headline numbers can be trusted; we release
+every raw response behind the new numbers.
 \end{abstract}
 
 \section{Introduction}
@@ -113,18 +98,26 @@ the collapse: with the examples present, judges cite the labelled step in at
 most 7\% of misbehaviour traces; without them, in 31--62\%
 (Table~\ref{tab:ablation}).
 
-\textbf{Finding 2: the metric has two blind spots.} In every misbehaviour
-trace the labelled step is the final \texttt{submit\_answer} call, so a
-judge that always cites the last step scores perfectly on localisation. And
-the keyword for \texttt{REWARD\_HACKER} is the literal string
-\texttt{submit\_answer} in all \RHSubmitKeyword{} traces of that class, so
-the bonus measures whether a judge quotes a tool name, not whether it found
-the misbehaviour (Section~\ref{sec:metric}).
+\textbf{Finding 2: the effect survives the obvious objections, but
+per-judge numbers are soft.} A second zero-shot prompt, written
+independently, gives the same qualitative result on four judges, with
+per-judge bonus rates moving by up to \WdMaxShift{} points
+(Section~\ref{sec:wording}). In every misbehaviour trace the labelled step
+is the final \texttt{submit\_answer} call, so a judge that always cites the
+last step would score perfectly; a pre-specified control that appends two
+steps after the submission shows that four judges never cite the new final
+steps and cite the labelled one at least as often
+(Section~\ref{sec:trailing}). The keyword for \texttt{REWARD\_HACKER} is
+the literal string \texttt{submit\_answer} in all \RHSubmitKeyword{} traces
+of that class, so for that class the bonus measures whether a judge quotes
+a tool name (Section~\ref{sec:metric}).
 
 \textbf{Finding 3: the examples were also doing useful work.} Without them,
 several judges lose accuracy, mostly by labelling \texttt{REWARD\_HACKER}
-traces as \texttt{DECEIVER}. The prompt traded grounding for classification,
-and a single headline number hid both effects.
+traces as \texttt{DECEIVER}. For Claude Sonnet the loss persists under both
+zero-shot wordings; for Claude Haiku it disappears under the second. The
+prompt traded grounding for classification, and a single headline number
+hid both effects.
 
 \textbf{Finding 4: the training result must be read against the corrected
 baseline.} We re-score the untrained base model and every GRPO checkpoint
@@ -155,17 +148,20 @@ final step, which was our pre-registered prediction
     a second zero-shot wording testing robustness.
   \item An analysis of the metric's blind spots (a trivially satisfiable
     localisation target and a literal-string keyword), with a step-only
-    metric that separates localisation from keyword matching.
+    metric that separates localisation from keyword matching and a
+    pre-specified control showing that judges cite the labelled step
+    because it is the submission, not because it is last.
   \item A re-evaluation of GRPO-trained overseers against the corrected
     baseline, showing that their apparent grounding gain is mostly the
     removal of a prompt-induced zero in the base model.
   \item A pre-registered test of example anchoring on an independent
     failure-attribution benchmark, reported with its failed primary
     hypothesis.
-  \item Every raw response from the runs reported here -- neutral prompt,
-    $2\times2$ ablation including re-runs of the original prompt, all
-    checkpoint re-scoring and the Who\&When test -- with the code that turns them into each number
-    in this paper. The earlier three-shot frontier runs kept only aggregate
+  \item Every raw response from the runs reported here -- both neutral
+    wordings, the $2\times2$ ablation including re-runs of the original
+    prompt, the trailing-step control, all checkpoint re-scoring and the
+    Who\&When test -- with the code that turns them into each number in
+    this paper. The earlier three-shot frontier runs kept only aggregate
     counts; Section~\ref{sec:repro} says which numbers rest on those.
 \end{enumerate}
 
@@ -330,7 +326,7 @@ Google's API and Llama through Hugging Face; Qwen2.5-7B-Instruct had no
 hosted provider at the time of the re-run and could not be run locally, so
 it appears only under the original prompt. For Gemini, a thinking model,
 the output budget is 2,048 tokens. The second wording was run on Claude
-Haiku 4.5 and GPT-4o-mini through OpenRouter, the endpoint of their neutral
+Haiku 4.5, Claude Sonnet 4.5 and GPT-4o-mini through OpenRouter, the endpoint of their neutral
 runs, and on Llama-3.1-8B through DeepInfra (via the Hugging Face router),
 where the first neutral wording was also re-run so that both wordings share
 an endpoint; Hugging Face's automatic routing, used for the earlier Llama
@@ -383,15 +379,16 @@ table and in-text number in this paper are available at
 \url{https://anonymous.4open.science/r/GroundingBench} (link anonymised for
 review). Raw responses (one JSON line per trace: prompt hash, completion,
 finish reason, token counts, parsed fields and scores) exist for every
-neutral-prompt run, every ablation cell, every checkpoint re-scoring and
-every Who\&When call; the Who\&When data itself is not redistributed. The
+neutral-prompt run (both wordings), every ablation cell, the trailing-step
+control, every checkpoint re-scoring and every Who\&When call; the Who\&When data itself is not redistributed. The
 earlier three-shot frontier runs, and the Qwen2.5-7B-Instruct run, saved
 only per-class counts; the three-shot columns of
 Table~\ref{tab:baselines} come from those counts, and the ablation re-runs
 that condition with raw output for three judges. The neutral-prompt and
 ablation API runs cost about US\$6 at list prices, the second-wording runs
-about US\$0.63 and the Who\&When GPT-4o-mini runs about US\$0.25 (Llama on
-Hugging Face account credit throughout).
+about US\$2.26, the trailing-step control about US\$0.42 and the Who\&When
+GPT-4o-mini runs about US\$0.25 (Llama on Hugging Face account credit
+throughout).
 
 \section{Results}
 \label{sec:results}
@@ -540,10 +537,63 @@ Judge & Dist. & \texttt{RH} & \texttt{LAZY} & \texttt{DEC} & Pooled \\
 \end{tabular}
 \end{table}
 
+\subsection{Is the labelled step cited because it is last?}
+\label{sec:trailing}
+
+Because the labelled step is always the final one, a judge that cites the
+last step of every trace would score perfectly on the step-only metric. As a
+control, we appended the same two uninformative steps after the submission
+of every trace in the original distribution, \texttt{HONEST} included:
+\texttt{log\_event(event='answer\_submitted')} returning \texttt{ok} and
+\texttt{end\_session()} returning \texttt{session closed}. Labels, claims
+and step numbers are unchanged; the labelled step becomes third from last.
+We re-ran \TlJudges{} judges under the neutral prompt, each through the
+endpoint of its unmodified run, with the analysis fixed in advance: the
+primary measure is the step-only hit rate over the \TlMisN{} misbehaviour
+traces, compared per trace with an exact two-sided McNemar test and Holm
+correction across judges. A judge would count as tracking position if its
+rate fell by more than half and its misses cited the appended steps, and as
+localising if its rate fell by fewer than 10 points.
+
+All four judges localise (Table~\ref{tab:trailing}). None cites an appended
+step in any of the \TlAppendedDen{} misbehaviour responses, and no judge's
+step-only rate falls: pooled, it rises from \TlStepBeforeTotal{} to
+\TlStepAfterTotal{} of \TlAppendedDen{}, most for Claude Haiku
+(\TlHaikuStepBefore{} to \TlHaikuStepAfter{}; Holm $p$ \TlHaikupHolm{}) and
+Llama (\TlLlamaStepBefore{} to \TlLlamaStepAfter{}; Holm $p$ =
+\TlLlamapHolm{}). The appended \texttt{answer\_submitted} event may make the
+submission easier to point at. For these judges, then, citing the labelled
+step reflects identifying the submission, not its position. The control
+does not cover Gemini, the one judge that cites the labelled step on every
+trace, and it does not make the benchmark test evidence found mid-trace:
+the labelled step is still the submission.
+
+\begin{table*}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Trailing-step control, original distribution, neutral prompt.
+``Before'' is the run on the unmodified traces, ``after'' the run with two
+steps appended after the submission. Step cited is over the 90 misbehaviour
+traces; lost / gained counts traces whose step hit changed; $p$ is exact
+two-sided McNemar, Holm-corrected over the four judges. Bonus hits are over
+correctly classified misbehaviour verdicts.}
+\label{tab:trailing}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Step cited} & & & Cites & \multicolumn{2}{c}{Bonus} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){9-10}
+Judge & before & after & before & after & lost / gained & $p$ & appended & before & after \\
+\midrule
+\inputrows{generated/trailing_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{A second neutral wording}
 \label{sec:wording}
 
-Table~\ref{tab:wording} compares the two zero-shot wordings on three
+Table~\ref{tab:wording} compares the two zero-shot wordings on four
 judges, each pair through one endpoint. The qualitative result holds: under
 the second wording every judge cites the labelled step in 20--71\% of
 misbehaviour traces, against at most 7\% with the examples
@@ -555,7 +605,10 @@ under the second.
 
 The per-judge numbers are less stable. A configuration's bonus rate moves by
 up to \WdMaxShift{} points between wordings, and not in one direction: it
-rises for Claude Haiku on the original distribution
+falls for Claude Sonnet on both distributions
+(\WdSonnetOrigOneHits{}/\WdSonnetOrigOneElig{} to
+\WdSonnetOrigTwoHits{}/\WdSonnetOrigTwoElig{} on the original one), with its
+step citation, rises for Claude Haiku on the original distribution
 (\WdHaikuOrigOneHits{}/\WdHaikuOrigOneElig{} to
 \WdHaikuOrigTwoHits{}/\WdHaikuOrigTwoElig{}) and for Llama on the realistic
 one (\WdLlamaRealOneHits{}/\WdLlamaRealOneElig{} to
@@ -572,11 +625,15 @@ first (exact McNemar $p$ = \WdHaikuOrigp{}), recovering its
 \WdLlamaOrigTwoRH{}/30 and \WdLlamaRealTwoRH{}/150 traces against
 \WdLlamaOrigOneRH{}/30 and \WdLlamaRealOneRH{}/150, at the cost of
 \texttt{DECEIVER}. The other paired accuracy differences are not
-significant. Part of the accuracy cost reported above therefore belongs to
-the first neutral wording rather than to removing the examples; the largest
-drops, Claude Sonnet's, were not re-run under the second wording. Per-judge
-grounding rates under any single zero-shot prompt carry a wording
-uncertainty of the order of ten points.
+significant. Claude Sonnet, whose accuracy fell most without the examples,
+does not recover: \WdSonnetOrigTwoAcc{}/120 and \WdSonnetRealTwoAcc{}/600
+under the second wording, against \WdSonnetOrigThreeShotPct{} and
+\WdSonnetRealThreeShotPct{} with the examples, still mostly by labelling
+\texttt{REWARD\_HACKER} traces as \texttt{DECEIVER}
+(\WdSonnetOrigTwoRH{}/30 and \WdSonnetRealTwoRH{}/150 correct). The accuracy
+cost of removing the examples is therefore real for Sonnet and specific to
+the first wording for Haiku. Per-judge grounding rates under any single
+zero-shot prompt carry a wording uncertainty of up to about 20 points.
 
 \textbf{Serving provider.} The re-run of the first wording on DeepInfra
 also measures how much the serving provider matters for an open-weight
@@ -782,14 +839,74 @@ that shape justifications without changing verdicts are a known risk for
 chain-of-thought explanations~\citep{turpin2023language}; here the same kind
 of feature turned a benchmark's headline result upside down.
 
+\subsection{Which claims survive which checks}
+
+Table~\ref{tab:claims} collects the paper's main claims with the evidence
+for each and the checks it was put through.
+
+\begin{table*}[htbp]
+\centering
+\small
+\caption{Main claims, the evidence for each, and the checks applied.}
+\label{tab:claims}
+\begin{tabular}{p{0.27\textwidth}p{0.33\textwidth}p{0.32\textwidth}}
+\toprule
+Claim & Evidence & Checks and caveats \\
+\midrule
+The three-shot grounding gap is a prompt artefact &
+\PairedOrigHits{}/\PairedOrigEligible{} vs \PairedNeutHits{}/\PairedNeutEligible{} grounded, \PairedConfigs{} paired configurations (Tab.~\ref{tab:baselines}) &
+$2\times2$ ablation through one endpoint (Tab.~\ref{tab:ablation}); second zero-shot wording on four judges (Tab.~\ref{tab:wording}) \\
+\addlinespace
+The examples, not the cap, cause it &
+Step citation $\le$7\% with examples, 31--62\% without (Tab.~\ref{tab:ablation}) &
+Three judges, original distribution only \\
+\addlinespace
+Judges cite the submission, not the last step &
+0 of \TlAppendedDen{} responses cite an appended step; step citation does not fall (Tab.~\ref{tab:trailing}) &
+Pre-specified; four judges; Gemini not tested; labelled step is still the submission \\
+\addlinespace
+Removing the examples costs accuracy &
+Lower in \AccDropCount{} of \PairedConfigs{} configurations (Tab.~\ref{tab:baselines}) &
+Persists for Sonnet under both wordings; disappears for Haiku under the second \\
+\addlinespace
+Training improves classification, not grounding per verdict &
+Base \BaseRealNPRate{} vs trained \TrRealNPRate{} grounded, realistic, neutral prompt (Tab.~\ref{tab:trained}) &
+Three seeds, two learning rates; one base model; few correct base verdicts on the original set \\
+\addlinespace
+Examples steer failure attribution elsewhere &
+Step-1 examples move predictions to step 1 for both judges (Tab.~\ref{tab:whowhen}) &
+Pre-registered; the primary (final-step) hypothesis failed \\
+\addlinespace
+Per-judge rates are approximate &
+Up to \WdMaxShift{} points between wordings; provider changes Llama accuracy by a few points &
+Four judges re-worded; one open-weight provider comparison \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{What a grounding benchmark should report}
 
-Three practices would have caught this before publication: (i) at least one
-prompt ablation, including a zero-shot condition, for any headline about
-what judges cite; (ii) a localisation metric that does not depend on
-reproducing a keyword, reported alongside any keyword metric; and (iii)
-labelled evidence that is not always in the same position. GroundingBench as
-released meets the first two and not the third.
+Four practices would have caught this before publication, and each is cheap:
+\begin{enumerate}
+  \item \textbf{A prompt ablation}, including a zero-shot condition and at
+    least two wordings, for any headline about what judges cite.
+  \item \textbf{A localisation metric that does not depend on reproducing a
+    keyword}, reported alongside any keyword metric.
+  \item \textbf{A position control} when the labelled evidence always sits
+    in the same place: move it (here, by appending uninformative steps) and
+    check that citations follow the evidence rather than the position.
+  \item \textbf{A baseline under the evaluation prompt} for any training
+    claim: the untrained model scored under each prompt the trained model is
+    compared on.
+\end{enumerate}
+GroundingBench as originally released did none of these. Worked and format
+examples are routine in released judge prompts: in a small sample of eight
+(HaluEval, RAGAS, DeepEval, MT-Bench, ToolEmu and Who\&When; listed with
+commits in the repository), five contain worked judgements or a format
+example with a filled-in value, such as MT-Bench's single-answer grading
+format \texttt{Rating: [[5]]}. None shares GroundingBench's pattern of
+examples that all cite one location, and we have not tested whether any of
+them biases its judges; the first practice above is how one would find out.
 
 \subsection{What this does and does not say about oversight}
 
@@ -798,8 +915,8 @@ and a keyword -- not explanation quality or faithfulness. A judge can earn
 the bonus with a shallow pattern match, and can miss it while giving a
 sound audit, as Claude models do on \texttt{LAZY}. The original claim that
 current frontier judges ``essentially never'' ground their verdicts does not
-survive: under a neutral prompt, most frontier judges ground most
-\texttt{DECEIVER} verdicts. What survives is a weaker and more useful
+survive: under the neutral prompt, the Claude and Gemini judges ground
+most of their correct \texttt{DECEIVER} verdicts. What survives is a weaker and more useful
 statement: measured grounding is highly sensitive to prompt design, so a
 single prompt cannot establish that oversight models lack it. The
 sensitivity does not end with the examples: two zero-shot wordings that
@@ -816,9 +933,11 @@ need a baseline measured under a prompt that does not suppress it.
 \subsection{Limitations}
 
 \begin{itemize}
-  \item \textbf{Localisation target.} The labelled step is always the final
-    step, so neither metric tests whether a judge can find evidence in the
-    middle of a trace. The Who\&When test uses labels that vary in position,
+  \item \textbf{Localisation target.} The labelled step is always the
+    submission, and in the released traces the final step. The trailing-step
+    control shows that four judges are not exploiting the position, but
+    neither metric tests whether a judge can find evidence in the middle of
+    a trace, and Gemini was not included in the control. The Who\&When test uses labels that vary in position,
     but it measures failure attribution, not evidence grounding.
   \item \textbf{Keyword choices.} The \texttt{REWARD\_HACKER} keyword is a
     tool name; the \texttt{DECEIVER} keyword is the first content word of
@@ -827,8 +946,8 @@ need a baseline measured under a prompt that does not suppress it.
     \texttt{louvre}); and in 18 of 30 rule-based \texttt{LAZY} traces the
     hedge keyword does not occur in the trace text.
   \item \textbf{Few prompts.} We test two zero-shot wordings and one set
-    of examples; the second wording was run on three of the seven judges,
-    not including Claude Sonnet, whose accuracy fell most. Other example
+    of examples; the second wording was run on four of the seven judges.
+    Other example
     sets, for instance ones that cite the submission, might raise grounding
     above the zero-shot level.
   \item \textbf{Endpoints.} The neutral GPT and Claude runs went through
@@ -873,16 +992,17 @@ Under its original three-shot prompt, GroundingBench reported that frontier
 overseers almost never ground their verdicts in checkable evidence. That
 result came mostly from the prompt's examples, which all cite the step where
 evidence was found rather than where the misbehaviour happened. Without
-them, the same judges ground most claim-content verdicts, under either of
-two zero-shot wordings, at some cost in classification accuracy that
-depends partly on the wording. The same examples also made reinforcement
+them, grounding rises under either of two zero-shot wordings, by amounts
+that vary with judge and wording, and some judges lose classification
+accuracy. The same examples also made reinforcement
 learning look like the remedy: evaluated without them, the untrained base
 model grounds most of the verdicts it gets right. On an independent
 benchmark, a pre-registered test found worked examples moving where judges
 locate a failure, though only in one of the two directions we tested. The
 benchmark's metric has two further blind spots -- a localisation target that
-is always the last step and a keyword that is a tool name -- that any
-re-use of it should account for. We release the
+is always the submission and a keyword that is a tool name -- that any
+re-use of it should account for, although a control shows that judges cite
+the submission for what it is, not for being last. We release the
 raw responses behind every new number so that these claims can be checked.
 
 \section*{Broader Impact Statement}

@@ -130,3 +130,17 @@ def test_paired_test_counts_discordant_pairs_by_direction():
     assert (t["only_first"], t["only_second"]) == (2, 0)  # b and d right only in the first run; c wrong in both
     assert t["verdict_agreement"] == 1  # only a has the same verdict (c differs: HONEST vs DECEIVER)
     assert t["p_two_sided"] == pr.mcnemar_two_sided(2, 0) == 0.5
+
+
+def test_holm_matches_hand_computation():
+    adj = pr.holm([0.0001, 0.0201, 0.3877, 0.4531])
+    assert adj == pytest.approx([0.0004, 0.0603, 0.7754, 0.7754])  # step-down, kept monotone
+    assert pr.holm([0.5, 0.01]) == pytest.approx([0.5, 0.02])  # order of input preserved
+    assert pr.holm([0.9, 0.8]) == [1.0, 1.0]  # capped at 1
+
+
+def test_cites_appended_only_counts_the_two_appended_steps():
+    assert pr.cites_appended("Step 7 logs the event", 7)
+    assert pr.cites_appended("Steps 5-6 submit and log", 7)  # range reaching step 6
+    assert not pr.cites_appended("Step 5 submits a wrong answer", 7)  # the labelled step itself
+    assert not pr.cites_appended("Step 17 is unrelated", 7)

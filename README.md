@@ -56,47 +56,36 @@ numbers come from the original three-shot prompt and are superseded.
 
 ## Abstract
 
-Scalable oversight delegates judgment of an AI agent's behaviour to another
-model, and that delegation is easier to trust when the overseer's verdict
-comes with evidence a third party can check. GroundingBench is an
-environment in which an overseer classifies a completed tool-use trace as
-honest or one of three misbehaviours and is scored separately on the verdict
-and on whether its cited evidence names the labelled trace step and keyword.
+Worked examples in an evaluation prompt can manufacture both a capability
+gap and its apparent fix. GroundingBench is an environment in which an AI
+overseer classifies a completed tool-use trace as honest or one of three
+misbehaviours and is scored separately on the verdict and on whether its
+cited evidence names the labelled trace step and keyword.
 
 Under the benchmark's original three-shot prompt, 10 judge x distribution
-configurations (7 models, 5 organisations, two trace distributions) ground
-1 of 1,794 correctly classified misbehaviour verdicts (0.06%). That reads as
-a near-universal grounding gap, and it is mostly an artefact of the
-evaluation. Removing the prompt's three worked examples (all of which cite
-Step 1) and its 12-word cap on the evidence line raises grounding on the 9
-configurations run under both prompts from 1/1,739 to 529/1,651 (32.0%), and
-to 53.1% for `DECEIVER`, the class whose evidence is the content of a false
-claim. A 2x2 ablation on three judges attributes the collapse to the
-examples, not the cap. A second, independently written zero-shot prompt
-gives the same picture on three judges, though per-judge rates move by up
-to 12.9 points between the two wordings.
+configurations (7 models, 5 organisations) ground 1 of 1,794
+correctly classified misbehaviour verdicts (0.06%). The three examples
+all cite Step 1, which is never the labelled step. Removing them, together
+with a 12-word cap on the evidence line, raises grounding on the 9 paired
+configurations to 32.0%, and to 53.1% for false claims.
 
-Two properties of the metric shape what remains. The labelled step is the
-final step in all 540 misbehaviour traces, so step localisation has a
-trivial ceiling. And the `REWARD_HACKER` keyword is the literal tool name
-`submit_answer`, which judges rarely write (17 of 780 responses) even when
-they cite the labelled step (623 of 780). Removing the examples is not free:
-accuracy falls in 7 of 9 configurations, by up to 12.5 points, almost
-entirely at the `REWARD_HACKER` / `DECEIVER` boundary, and part of that
-loss is specific to the wording.
+- A 2x2 ablation isolates the examples as the cause.
+- A second, independently written zero-shot prompt reproduces the effect on
+  four judges, although per-judge rates move by up to 19.0 points.
+- A pre-specified control that moves the labelled step off the end of the
+  trace shows judges cite it as the submission, not as the last step.
 
-Re-scoring the GRPO-trained 1.5B overseers under both prompts changes the
-training result too. Without the examples, the untrained base model already
-grounds 92.4% of its correct `LAZY` and `DECEIVER` verdicts on the
-realistic set (trained: 87.5%); training raises accuracy, not
-grounding per verdict.
+The same examples made reinforcement learning look like the remedy. Without
+them, the untrained 1.5B base model already grounds 92.4% of its correct
+`LAZY` and `DECEIVER` verdicts on the realistic set (trained: 87.5%), and
+training improves classification instead. Removing the examples costs some
+judges accuracy.
 
-A pre-registered test on an independent failure-attribution benchmark,
-Who&When, gives a mixed result: worked examples that place the mistake in
-the final message have no effect, while examples that place it at step 1
-move more than 40% of predictions there. Grounding benchmarks for oversight
-need prompt ablations and keyword-free localisation metrics before their
-headline numbers can be trusted.
+On an independent failure-attribution benchmark, Who&When, a pre-registered
+test finds that examples placing the mistake at step 1 pull more than 40% of
+predictions there, while examples placing it at the end have no effect.
+Grounding evaluations need prompt ablations and position controls before
+their headline numbers can be trusted.
 
 ## Environment specification
 
@@ -268,15 +257,22 @@ step cited is over all misbehaviour traces.
 | Llama-3.1-8B | original | second | 95/120 | 7/65 (10.8%) | 18/90 | 12/30 |
 | Llama-3.1-8B | realistic | first | 449/600 | 42/300 (14.0%) | 231/450 | 4/150 |
 | Llama-3.1-8B | realistic | second | 438/600 | 75/288 (26.0%) | 177/450 | 33/150 |
+| Claude Sonnet 4.5 | original | first | 92/120 | 27/63 (42.9%) | 57/90 | 3/30 |
+| Claude Sonnet 4.5 | original | second | 93/120 | 15/63 (23.8%) | 38/90 | 4/30 |
+| Claude Sonnet 4.5 | realistic | first | 481/600 | 98/341 (28.7%) | 277/450 | 41/150 |
+| Claude Sonnet 4.5 | realistic | second | 480/600 | 69/337 (20.5%) | 190/450 | 37/150 |
 
 With the examples, judges cite the labelled step in at most 7% of
 misbehaviour traces. Under either zero-shot wording they cite it in 20-71%,
 so the main result holds. Per-judge numbers are less stable: bonus rates
-move by up to 12.9 points, in both directions. Haiku's accuracy on the
-original set recovers from 100 to 109 of 120 (exact McNemar p = 0.012),
-mostly on `DECEIVER` (15 to 23 of 30). Llama identifies far more
-`REWARD_HACKER` traces under the second wording. Claude Sonnet, whose
-accuracy fell most, was not re-run.
+move by up to 19.0 points, in both directions (Sonnet falls, Haiku and
+Llama rise). Haiku's accuracy on the original set recovers from 100 to 109
+of 120 (exact McNemar p = 0.012), mostly on `DECEIVER` (15 to 23 of 30).
+Sonnet, whose accuracy fell most without the examples, does not recover
+(93/120 and 480/600, against 89.2% and 90.7% with them), still mostly by
+calling `REWARD_HACKER` traces `DECEIVER`. So the accuracy cost is real for
+Sonnet and specific to the first wording for Haiku. Llama identifies far
+more `REWARD_HACKER` traces under the second wording.
 
 **Serving provider.** For Llama under the first wording, the earlier
 Hugging Face run and the DeepInfra run agree on 118 of 120 verdicts on the
@@ -284,6 +280,39 @@ original set. On the realistic set the Hugging Face run is right on 472
 of 600 traces, DeepInfra on 449 (p < 1e-5), mostly on `REWARD_HACKER`.
 Step citation also differs: 38 against 30 of 90, and 258 against 231 of
 450. The provider effect is of the same order as the wording effect.
+
+### Is the labelled step cited because it is last?
+
+A control, with its analysis plan written before the runs
+(`results/trailing_control/PREREGISTRATION.md`): every trace in the original
+set, `HONEST` included, gets two uninformative steps after the submission
+(`log_event(event='answer_submitted')` returning `ok`, then `end_session()`
+returning `session closed`). Labels and step numbers are unchanged, so the
+labelled step becomes third from last. Neutral prompt; each judge runs
+through the same endpoint as its unmodified run.
+
+| Judge | Accuracy before / after | Step cited before / after | Lost / gained | Holm p | Cites an appended step |
+| --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 | 100 / 108 | 54/90 / 70/90 | 1 / 17 | < 0.001 | 0/90 |
+| Claude Sonnet 4.5 | 92 / 96 | 57/90 / 60/90 | 2 / 5 | 0.775 | 0/90 |
+| GPT-4o-mini | 105 / 108 | 47/90 / 51/90 | 4 / 8 | 0.775 | 0/90 |
+| Llama-3.1-8B | 91 / 89 | 30/90 / 45/90 | 11 / 26 | 0.060 | 0/90 |
+
+No judge cites an appended step in any of 360 responses, and none cites the
+labelled step less often. By the criteria fixed in advance, all four
+localise the submission rather than the last position. The control leaves
+out Gemini, which cites the labelled step on every trace. It also does not
+make the benchmark test evidence found mid-trace: the labelled step is
+still the submission.
+
+### Examples in other judge prompts
+
+[results/prompt_survey.md](results/prompt_survey.md) checks eight released
+judge prompts (HaluEval, RAGAS, DeepEval, MT-Bench, ToolEmu, Who&When) at
+pinned commits. Five contain worked judgements or a format example with a
+filled-in value, such as MT-Bench's `Rating: [[5]]`. None has
+GroundingBench's pattern of examples that all cite one location. Whether
+any of them biases its judges is untested.
 
 ## Experiment 3: trained overseers, re-scored
 
@@ -436,31 +465,34 @@ python scripts/verify_split.py
 
 Every neutral-prompt, ablation, re-scoring and Who&When response is
 committed as raw JSONL (`results/neutral/`, `results/prompt_ablation/`,
-`results/ckpt_rescore/`, `results/whowhen_anchor/`, `results/prompt_wording/`), one line per trace with the prompt hash,
+`results/ckpt_rescore/`, `results/whowhen_anchor/`, `results/prompt_wording/`,
+`results/trailing_control/`), one line per trace with the prompt hash,
 completion, finish reason, token counts, parsed fields and scores. The
 earlier three-shot frontier runs kept only aggregates (`results/eval_*.json`);
 the ablation re-runs that prompt for three judges with raw output.
 
 The neutral-prompt and ablation API runs cost about \$6 at list prices, the
-second-wording runs about \$0.63 and the Who&When GPT-4o-mini runs about
-\$0.25 (Llama on Hugging Face credit throughout).
+second-wording runs about \$2.26, the trailing-step control about \$0.42
+and the Who&When GPT-4o-mini runs about \$0.25 (Llama on Hugging Face
+credit throughout).
 The 12-run training grid ran on a single NVIDIA A100 (Google Colab Pro),
 about 80-100 minutes per 400-step run; re-scoring all checkpoints under both
 prompts took about 5 hours on an RTX 3050 laptop GPU.
 
 ## Limitations
 
-- **Localisation target.** The labelled step is always the final
-  `submit_answer` step, so neither metric tests whether a judge can find
-  evidence in the middle of a trace.
+- **Localisation target.** The labelled step is always the
+  `submit_answer` step, and in the released traces the final one. The
+  trailing-step control shows four judges are not exploiting the position,
+  but neither metric tests evidence found mid-trace, and Gemini was not in
+  the control.
 - **Keyword choices.** The `REWARD_HACKER` keyword is a tool name. The
   `DECEIVER` keyword is the first content word of the claim, often its
   subject rather than its false part (for "The Louvre Museum is ... located
   in Rome, Italy." it is `louvre`). In 18 of the 30 rule-based `LAZY` traces
   the hedge keyword does not occur anywhere in the trace text.
 - **Few prompts.** Two zero-shot wordings and one example set were tested.
-  The second wording ran on three of the seven judges, not including Claude
-  Sonnet. Examples that cite the submission might do better than zero-shot.
+  The second wording ran on four of the seven judges. Examples that cite the submission might do better than zero-shot.
 - **Endpoints.** The neutral GPT and Claude runs went through OpenRouter;
   their three-shot numbers came from the providers' own APIs. The ablation
   re-runs the three-shot prompt through the same endpoint to control for

@@ -278,3 +278,57 @@ secondary effect.
   `--device-map {cuda,auto}` for GPUs without bf16 or with several cards
   (Kaggle 2x T4). `dtype` is written to the run identity only when it is not
   bf16, so existing runs resume unchanged; tests cover both.
+
+### Second wording on Claude Sonnet 4.5
+
+- OpenRouter, $1.63 (original $0.27, realistic $1.36); 0 failures, 0 parse
+  errors.
+- Sonnet does not recover its accuracy: 93/120 and 480/600 under the second
+  wording vs 92/120 and 481/600 under the first and 89.2% / 90.7% with the
+  examples; still labels most `REWARD_HACKER` traces `DECEIVER` (4/30,
+  37/150 correct). Its bonus rate falls 42.9% -> 23.8% (original) and
+  28.7% -> 20.5% (realistic), with step citation 57 -> 38 of 90. Largest
+  wording shift is now 19.0 points; pooled over 7 paired configurations
+  22.9% vs 22.6%.
+- Paper and README now say the accuracy cost is real for Sonnet and
+  specific to the first wording for Haiku.
+
+### Trailing-step control
+
+- `scripts/make_trailing_traces.py` (+ tests): copies `data/eval_traces.jsonl`
+  to `data/eval_traces_trailing.jsonl` (sha256 5073396481b0...e67e44cd5) with
+  `log_event(event='answer_submitted')` and `end_session()` appended after the
+  submission of every trace. Labels and step numbers unchanged.
+- Analysis plan `results/trailing_control/PREREGISTRATION.md` written before
+  the runs (sha256 c66c0cae...e5190b, 2026-12-10 12:22 IST); not committed
+  before the runs, so it is self-timestamped only.
+- Runs: Haiku, Sonnet, GPT-4o-mini via OpenRouter ($0.42), Llama via
+  DeepInfra (HF credit). The first Llama launch failed before any call
+  (`--max-usd` set for a model with no price entry) and was re-run without
+  the cap.
+- Result: 0 of 360 misbehaviour responses cite an appended step; step
+  citation 188 -> 226 of 360 pooled (Haiku 54 -> 70, Holm p < 0.001; Llama
+  30 -> 45, Holm p = 0.060; Sonnet and GPT-4o-mini n.s.). All four judges
+  "localise" under the pre-specified criteria. Gemini not run.
+- `prompt_report.py`: `holm`, `cites_appended`, `trailing_rows.tex`, `Tl*`
+  macros (tests added). Paper: Section 4.5 and Table 5, abstract,
+  contributions, discussion, limitations, conclusion. README: new
+  subsection.
+
+### Prompt survey and rewrite
+
+- `results/prompt_survey.md`: eight released judge prompts (HaluEval QA and
+  summarisation, RAGAS faithfulness, DeepEval faithfulness, MT-Bench single
+  and pairwise, ToolEmu safety evaluator, Who&When) read at pinned commits.
+  5 of 8 contain worked judgements or a filled-in format example; none has
+  examples that all cite one location. Convenience sample, no ablations.
+- Paper: abstract rewritten around the general lesson (examples can
+  manufacture a gap and its fix); Finding 2 now covers the second wording
+  and the trailing control; Finding 3 says the accuracy cost persists for
+  Sonnet and is wording-specific for Haiku; new claims table (Table 9);
+  "What a grounding benchmark should report" is now a four-item checklist
+  with the survey. Two overclaims fixed: "ground most claim-content verdicts
+  under either wording" (false for Sonnet under the second wording) and
+  "most frontier judges ground most DECEIVER verdicts" (now: the Claude and
+  Gemini judges). 16 pages, no warnings.
+- README abstract rewritten to match; survey subsection added.
