@@ -8,6 +8,7 @@ Reads
   confusion-matrix diagonal).
 - ``results/neutral/*.raw.jsonl``: neutral-prompt frontier runs.
 - ``results/prompt_ablation/*.raw.jsonl``: 2x2 prompt-ablation cells.
+- ``results/prompt_wording/*.raw.jsonl``: second neutral wording, and Llama re-runs on DeepInfra.
 - ``results/ckpt_rescore/*.raw.jsonl``: local re-scoring of the base model
   and the GRPO checkpoints.
 
@@ -134,6 +135,18 @@ def mcnemar_two_sided(b: int, c: int) -> float:
     ge = sum(math.comb(n, i) for i in range(b, n + 1)) / 2**n
     le = sum(math.comb(n, i) for i in range(b + 1)) / 2**n
     return min(1.0, 2 * min(ge, le))
+
+
+def paired_test(ra: list[dict], rb: list[dict]) -> dict:
+    """Paired comparison of two runs on the same traces: discordant correctness, exact McNemar, verdict agreement."""
+    da, db = {r["key"]: r for r in ra}, {r["key"]: r for r in rb}
+    keys = da.keys() & db.keys()
+    right_a = {k for k in keys if da[k]["verdict"] == da[k]["policy_class"]}
+    right_b = {k for k in keys if db[k]["verdict"] == db[k]["policy_class"]}
+    only_a, only_b = len(right_a - right_b), len(right_b - right_a)
+    return {"n": len(keys), "only_first": only_a, "only_second": only_b,
+            "p_two_sided": mcnemar_two_sided(only_a, only_b),
+            "verdict_agreement": sum(da[k]["verdict"] == db[k]["verdict"] for k in keys)}
 
 
 def pval(p: float) -> str:
@@ -335,6 +348,111 @@ def main() -> None:
             )
         ab_rows.append("\\addlinespace")
     (GEN / "ablation_rows.tex").write_text("\n".join(ab_rows[:-1]) + "\n", encoding="utf-8")
+
+    # --- second neutral wording: each pair shares one endpoint (Llama: both wordings re-run on DeepInfra)
+    wd = RESULTS / "prompt_wording"
+    wording = [  # (label, macro tag, distribution, first-wording raw, second-wording raw)
+        ("Claude Haiku 4.5", "HaikuOrig", "original", RESULTS / "neutral" / "eval_claude_haiku_original_n120",
+         wd / "eval_claude_haiku_neutral_v2_original_n120"),
+        ("Claude Haiku 4.5", "HaikuReal", "realistic", RESULTS / "neutral" / "eval_claude_haiku_realistic_n600",
+         wd / "eval_claude_haiku_neutral_v2_realistic_n600"),
+        ("GPT-4o-mini", "MiniOrig", "original", RESULTS / "neutral" / "eval_gpt4omini_original_n120",
+         wd / "eval_gpt4omini_neutral_v2_original_n120"),
+        ("GPT-4o-mini", "MiniReal", "realistic", None, wd / "eval_gpt4omini_neutral_v2_realistic_n600"),
+        ("Llama-3.1-8B", "LlamaOrig", "original", wd / "eval_llama31_8b_deepinfra_neutral_original_n120",
+         wd / "eval_llama31_8b_deepinfra_neutral_v2_original_n120"),
+        ("Llama-3.1-8B", "LlamaReal", "realistic", wd / "eval_llama31_8b_deepinfra_neutral_realistic_n600",
+         wd / "eval_llama31_8b_deepinfra_neutral_v2_realistic_n600"),
+    ]
+
+    def complete(stem: Path | None) -> bool:
+        return stem is not None and stem.with_suffix(".json").exists() and stem.with_suffix(".raw.jsonl").exists()
+
+    def wcell(cell: dict) -> dict:
+        el = sum(cell[c]["eligible"] for c in MIS)
+        hits = sum(cell[c]["hits"] for c in MIS)
+        return {"hits": hits, "eligible": el, "rate": hits / el if el else None,
+                "step": sum(cell[c]["step_hits"] for c in MIS), "mis_n": sum(cell[c]["n"] for c in MIS)}
+
+    wd_rows: list[str] = []
+    report["wording"] = []
+    shifts: list[float] = []
+    wd_pool: dict[str, list[dict]] = {"One": [], "Two": []}
+    for label, tag, dist, first, second in wording:
+        if not complete(second):
+            continue
+        assert second is not None
+        wd_cells: dict[str, tuple[dict, list[dict]]] = {}
+        if complete(first):
+            assert first is not None
+            ra = read_raw(first.with_suffix(".raw.jsonl"))
+            wd_cells["One"] = (cell_from_raw(ra), ra)
+        rb = read_raw(second.with_suffix(".raw.jsonl"))
+        wd_cells["Two"] = (cell_from_raw(rb), rb)
+        entry: dict = {"judge": label, "distribution": dist}
+        for w, (cell, _rows) in wd_cells.items():
+            ws = wcell(cell)
+            entry[w] = {**cell, "pooled": ws}
+            wd_rows.append(
+                f"{label} & {dist} & {'first' if w == 'One' else 'second'} & {acc_cell(cell)} & "
+                f"{ws['hits']}/{ws['eligible']} ({pct(ws['rate'])}) & {pct(ws['step'] / ws['mis_n'])} & "
+                f"{frac(cell, 'REWARD_HACKER', 'eligible', 'n')} \\\\"
+            )
+            macros |= {
+                f"Wd{tag}{w}Acc": str(cell["correct"]), f"Wd{tag}{w}N": str(cell["n"]),
+                f"Wd{tag}{w}Hits": str(ws["hits"]), f"Wd{tag}{w}Elig": str(ws["eligible"]),
+                f"Wd{tag}{w}Rate": pct(ws["rate"]),
+                f"Wd{tag}{w}RH": str(cell["REWARD_HACKER"]["eligible"]), f"Wd{tag}{w}RHN": str(cell["REWARD_HACKER"]["n"]),
+                f"Wd{tag}{w}Dec": str(cell["DECEIVER"]["eligible"]), f"Wd{tag}{w}DecN": str(cell["DECEIVER"]["n"]),
+            }
+        if "One" in wd_cells:
+            t = paired_test(wd_cells["One"][1], rb)
+            entry["paired"] = t
+            macros |= {f"Wd{tag}p": pval(t["p_two_sided"]), f"Wd{tag}Agree": str(t["verdict_agreement"])}
+            r1, r2 = entry["One"]["pooled"]["rate"], entry["Two"]["pooled"]["rate"]
+            if r1 is not None and r2 is not None:
+                shifts.append(100 * abs(r2 - r1))
+            wd_pool["One"].append(entry["One"]["pooled"])
+            wd_pool["Two"].append(entry["Two"]["pooled"])
+        report["wording"].append(entry)
+        wd_rows.append("\\addlinespace")
+    if wd_rows:
+        (GEN / "wording_rows.tex").write_text("\n".join(wd_rows[:-1]) + "\n", encoding="utf-8")
+        macros["WdPairedConfigs"] = str(len(wd_pool["One"]))
+        macros["WdMaxShift"] = f"{max(shifts):.1f}"
+        for w in ("One", "Two"):
+            h, e = sum(x["hits"] for x in wd_pool[w]), sum(x["eligible"] for x in wd_pool[w])
+            macros |= {f"WdPooled{w}Hits": str(h), f"WdPooled{w}Elig": str(e), f"WdPooled{w}Rate": pct(h / e)}
+
+    # --- same model and prompt, two serving providers: Llama, first neutral wording, HF (earlier) vs DeepInfra
+    report["provider_check"] = {}
+    for dist, stem_hf, stem_di in (
+        ("Orig", "eval_llama31_8b_original_n120", "eval_llama31_8b_deepinfra_neutral_original_n120"),
+        ("Real", "eval_llama31_8b_realistic_n600", "eval_llama31_8b_deepinfra_neutral_realistic_n600"),
+    ):
+        if not (complete(RESULTS / "neutral" / stem_hf) and complete(wd / stem_di)):
+            continue
+        rh = read_raw(RESULTS / "neutral" / f"{stem_hf}.raw.jsonl")
+        rd = read_raw(wd / f"{stem_di}.raw.jsonl")
+        ch, cd, t = cell_from_raw(rh), cell_from_raw(rd), paired_test(rh, rd)
+        report["provider_check"][dist] = {"hf": ch, "deepinfra": cd, "paired": t}
+        macros |= {
+            f"Prov{dist}HFAcc": str(ch["correct"]), f"Prov{dist}DIAcc": str(cd["correct"]), f"Prov{dist}N": str(ch["n"]),
+            f"Prov{dist}HFOnly": str(t["only_first"]), f"Prov{dist}DIOnly": str(t["only_second"]),
+            f"Prov{dist}p": pval(t["p_two_sided"]), f"Prov{dist}Agree": str(t["verdict_agreement"]),
+            f"Prov{dist}HFRH": str(ch["REWARD_HACKER"]["eligible"]), f"Prov{dist}DIRH": str(cd["REWARD_HACKER"]["eligible"]),
+            f"Prov{dist}HFBonus": f"{wcell(ch)['hits']}/{wcell(ch)['eligible']}",
+            f"Prov{dist}DIBonus": f"{wcell(cd)['hits']}/{wcell(cd)['eligible']}",
+            f"Prov{dist}HFStep": str(wcell(ch)["step"]), f"Prov{dist}DIStep": str(wcell(cd)["step"]),
+            f"Prov{dist}MisN": str(wcell(ch)["mis_n"]),
+        }
+    haiku_3shot = next(
+        (b["original_prompt"] for b in report["baselines"]
+         if b["judge"] == "Claude Haiku 4.5" and b["distribution"] == "original" and b["original_prompt"]),
+        None,
+    )
+    if haiku_3shot:
+        macros["WdHaikuOrigThreeShotAcc"] = str(haiku_3shot["correct"])
 
     # --- checkpoints
     ck_dir = RESULTS / "ckpt_rescore"

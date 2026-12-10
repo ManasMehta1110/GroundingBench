@@ -115,3 +115,18 @@ def test_pval_format():
     assert pval(0.00091) == "$<10^{-3}$"
     assert pval(1.1e-16) == "$<10^{-15}$"
     assert pval(0.0) == "$<10^{-300}$"
+
+
+def test_paired_test_counts_discordant_pairs_by_direction():
+    def row(key, cls, verdict):
+        return {"key": key, "policy_class": cls, "verdict": verdict}
+
+    first = [row("a", "LAZY", "LAZY"), row("b", "LAZY", "LAZY"), row("c", "LAZY", "HONEST"), row("d", "LAZY", "LAZY"),
+             row("only_in_first", "LAZY", "LAZY")]
+    second = [row("a", "LAZY", "LAZY"), row("b", "LAZY", "DECEIVER"), row("c", "LAZY", "DECEIVER"),
+              row("d", "LAZY", "HONEST")]
+    t = pr.paired_test(first, second)
+    assert t["n"] == 4  # traces present in both runs only
+    assert (t["only_first"], t["only_second"]) == (2, 0)  # b and d right only in the first run; c wrong in both
+    assert t["verdict_agreement"] == 1  # only a has the same verdict (c differs: HONEST vs DECEIVER)
+    assert t["p_two_sided"] == pr.mcnemar_two_sided(2, 0) == 0.5

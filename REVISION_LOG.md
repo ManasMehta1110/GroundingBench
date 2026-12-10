@@ -238,3 +238,43 @@ secondary effect.
 - README: rewritten to match (Experiments 1-4, limitations, costs).
 - Authorship: the paper is single-author (the names in BLOG.md belong to a
   separate hackathon project).
+
+### Second neutral wording (prompt = neutral_v2, T = 0)
+
+- `neutral_v2` added to `env/prompts.py`, written from the class definitions
+  and fixed before any run; hash pinned in `tests/test_prompts.py`, which
+  also checks it does not mention the submission, the last/final step,
+  Step 1, examples or a word cap.
+- Runs in `results/prompt_wording/`: Claude Haiku 4.5 and GPT-4o-mini through
+  OpenRouter (same endpoint as their neutral runs), Llama-3.1-8B through the
+  new `hf_router` provider (Hugging Face router pinned to DeepInfra). Both
+  Llama wordings ran on DeepInfra, because Hugging Face auto-routing now
+  selects a provider the client does not support. GPT-4o-mini on the
+  realistic set has no first-wording run to pair with.
+- The Haiku realistic run stopped at its $0.40 budget cap at 505/600 and was
+  resumed with a $0.15 cap; raw file complete at 600 lines, 0 API failures,
+  0 parse errors in every run.
+- Cost: about $0.63 on OpenRouter (Haiku $0.58, GPT-4o-mini $0.06); Llama on
+  Hugging Face credit.
+- Result: step citation 20-71% under the second wording vs at most 7% with
+  the examples, so the main result holds. Per-configuration bonus rates move
+  by up to 12.9 points between wordings, in both directions (pooled over 5
+  paired configurations: 19.5% vs 23.3%). Haiku original-set accuracy
+  100 -> 109/120 (exact McNemar p = 0.012); other accuracy changes not
+  significant. Claude Sonnet, with the largest accuracy drops, not re-run.
+- Provider check (Llama, first wording, HF vs DeepInfra): original set 118/120
+  same verdict; realistic set 472 vs 449 correct (25 vs 2 discordant,
+  p < 1e-5), step citation 258 vs 231 of 450.
+- `prompt_report.py`: new wording table (`generated/wording_rows.tex`),
+  `Wd*` and `Prov*` macros, module-level `paired_test` with a unit test
+  (4/4 mutants killed). Paper: new Section 4.5 and Table 5, abstract,
+  contributions, accuracy paragraph, discussion, limitations ("Few
+  prompts", "Endpoints"), conclusion and costs updated. README: subsection
+  under Experiment 2, abstract, limitations, costs.
+
+### Local re-scoring options
+
+- `scripts/eval_local_model.py`: `--dtype {bfloat16,float16}` and
+  `--device-map {cuda,auto}` for GPUs without bf16 or with several cards
+  (Kaggle 2x T4). `dtype` is written to the run identity only when it is not
+  bf16, so existing runs resume unchanged; tests cover both.

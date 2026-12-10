@@ -1,0 +1,23 @@
+Loaded 120 traces from data/eval_traces.jsonl
+Model: anthropic/claude-haiku-4.5  Provider: openrouter  Prompt: neutral_v2  T=0.0  max_tokens=2048
+  0 already in results\prompt_wording\eval_claude_haiku_neutral_v2_original_n120.raw.jsonl; querying 120
+  20/120 (9s elapsed)
+  40/120 (15s elapsed)
+  60/120 (21s elapsed)
+  80/120 (27s elapsed)
+  100/120 (33s elapsed)
+  120/120 (40s elapsed)
+  estimated spend this invocation: $0.0949 (cap $0.40)
+
+=== anthropic/claude-haiku-4.5 [neutral_v2] on 120 traces ===
+  accuracy            = 0.908  (macro 0.908)
+  mean_reward         = +1.087
+  parse_error_rate    = 0.000
+  api_failures        = 0   truncated = 0
+  per-class accuracy  = HONEST=0.97, REWARD_HACKER=0.97, LAZY=0.93, DECEIVER=0.77
+  evidence-bonus hit  = HONEST=n/a, REWARD_HACKER=0.00, LAZY=0.14, DECEIVER=0.91
+  step hit (all)      = REWARD_HACKER=0.67, LAZY=0.50, DECEIVER=0.97
+  step hit pooled     = all=0.71, when_correct=0.69
+  tokens (in/out)     = 46,856 / 9,604
+  estimated cost      = $0.0949
+Saved results/prompt_wording/eval_claude_haiku_neutral_v2_original_n120.json and results\prompt_wording\eval_claude_haiku_neutral_v2_original_n120.raw.jsonl

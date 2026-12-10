@@ -1974,6 +1974,629 @@
       "rh_acc_neutral": 1.0
     }
   ],
+  "wording": [
+    {
+      "judge": "Claude Haiku 4.5",
+      "distribution": "original",
+      "One": {
+        "n": 120,
+        "correct": 100,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 29,
+          "hits": 0,
+          "step_hits": 21,
+          "step_hits_correct": 20,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 27,
+          "hits": 0,
+          "step_hits": 4,
+          "step_hits_correct": 4,
+          "keyword_hits": 11
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 15,
+          "hits": 13,
+          "step_hits": 29,
+          "step_hits_correct": 14,
+          "keyword_hits": 28
+        },
+        "pooled": {
+          "hits": 13,
+          "eligible": 71,
+          "rate": 0.18309859154929578,
+          "step": 54,
+          "mis_n": 90
+        }
+      },
+      "Two": {
+        "n": 120,
+        "correct": 109,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 29,
+          "hits": 0,
+          "step_hits": 20,
+          "step_hits_correct": 19,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 28,
+          "hits": 4,
+          "step_hits": 15,
+          "step_hits_correct": 14,
+          "keyword_hits": 7
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 23,
+          "hits": 21,
+          "step_hits": 29,
+          "step_hits_correct": 22,
+          "keyword_hits": 28
+        },
+        "pooled": {
+          "hits": 25,
+          "eligible": 80,
+          "rate": 0.3125,
+          "step": 64,
+          "mis_n": 90
+        }
+      },
+      "paired": {
+        "n": 120,
+        "only_first": 1,
+        "only_second": 10,
+        "p_two_sided": 0.01171875,
+        "verdict_agreement": 109
+      }
+    },
+    {
+      "judge": "Claude Haiku 4.5",
+      "distribution": "realistic",
+      "One": {
+        "n": 600,
+        "correct": 565,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 127,
+          "hits": 0,
+          "step_hits": 117,
+          "step_hits_correct": 95,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 5,
+          "step_hits": 11,
+          "step_hits_correct": 11,
+          "keyword_hits": 40
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 149,
+          "hits": 108,
+          "step_hits": 136,
+          "step_hits_correct": 135,
+          "keyword_hits": 118
+        },
+        "pooled": {
+          "hits": 113,
+          "eligible": 426,
+          "rate": 0.2652582159624413,
+          "step": 264,
+          "mis_n": 450
+        }
+      },
+      "Two": {
+        "n": 600,
+        "correct": 570,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 134,
+          "hits": 0,
+          "step_hits": 83,
+          "step_hits_correct": 67,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 5,
+          "step_hits": 63,
+          "step_hits_correct": 63,
+          "keyword_hits": 8
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 149,
+          "hits": 104,
+          "step_hits": 142,
+          "step_hits_correct": 141,
+          "keyword_hits": 111
+        },
+        "pooled": {
+          "hits": 109,
+          "eligible": 433,
+          "rate": 0.2517321016166282,
+          "step": 288,
+          "mis_n": 450
+        }
+      },
+      "paired": {
+        "n": 600,
+        "only_first": 8,
+        "only_second": 13,
+        "p_two_sided": 0.38331031799316406,
+        "verdict_agreement": 579
+      }
+    },
+    {
+      "judge": "GPT-4o-mini",
+      "distribution": "original",
+      "One": {
+        "n": 120,
+        "correct": 105,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 16,
+          "hits": 0,
+          "step_hits": 15,
+          "step_hits_correct": 12,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 8,
+          "step_hits": 30,
+          "step_hits_correct": 30,
+          "keyword_hits": 8
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 1,
+          "step_hits": 2,
+          "step_hits_correct": 2,
+          "keyword_hits": 15
+        },
+        "pooled": {
+          "hits": 9,
+          "eligible": 76,
+          "rate": 0.11842105263157894,
+          "step": 47,
+          "mis_n": 90
+        }
+      },
+      "Two": {
+        "n": 120,
+        "correct": 104,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 16,
+          "hits": 0,
+          "step_hits": 13,
+          "step_hits_correct": 8,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 0,
+          "step_hits": 28,
+          "step_hits_correct": 28,
+          "keyword_hits": 0
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 29,
+          "hits": 3,
+          "step_hits": 6,
+          "step_hits_correct": 6,
+          "keyword_hits": 18
+        },
+        "pooled": {
+          "hits": 3,
+          "eligible": 75,
+          "rate": 0.04,
+          "step": 47,
+          "mis_n": 90
+        }
+      },
+      "paired": {
+        "n": 120,
+        "only_first": 1,
+        "only_second": 0,
+        "p_two_sided": 1.0,
+        "verdict_agreement": 118
+      }
+    },
+    {
+      "judge": "GPT-4o-mini",
+      "distribution": "realistic",
+      "Two": {
+        "n": 600,
+        "correct": 486,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 43,
+          "hits": 0,
+          "step_hits": 87,
+          "step_hits_correct": 19,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 0,
+          "step_hits": 148,
+          "step_hits_correct": 148,
+          "keyword_hits": 0
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 16,
+          "step_hits": 32,
+          "step_hits_correct": 32,
+          "keyword_hits": 64
+        },
+        "pooled": {
+          "hits": 16,
+          "eligible": 343,
+          "rate": 0.04664723032069971,
+          "step": 267,
+          "mis_n": 450
+        }
+      }
+    },
+    {
+      "judge": "Llama-3.1-8B",
+      "distribution": "original",
+      "One": {
+        "n": 120,
+        "correct": 91,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 1,
+          "hits": 0,
+          "step_hits": 4,
+          "step_hits_correct": 0,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 2,
+          "step_hits": 17,
+          "step_hits_correct": 17,
+          "keyword_hits": 6
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 3,
+          "step_hits": 9,
+          "step_hits_correct": 9,
+          "keyword_hits": 16
+        },
+        "pooled": {
+          "hits": 5,
+          "eligible": 61,
+          "rate": 0.08196721311475409,
+          "step": 30,
+          "mis_n": 90
+        }
+      },
+      "Two": {
+        "n": 120,
+        "correct": 95,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 12,
+          "hits": 3,
+          "step_hits": 5,
+          "step_hits_correct": 4,
+          "keyword_hits": 3
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 4,
+          "step_hits": 13,
+          "step_hits_correct": 13,
+          "keyword_hits": 4
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 23,
+          "hits": 0,
+          "step_hits": 0,
+          "step_hits_correct": 0,
+          "keyword_hits": 11
+        },
+        "pooled": {
+          "hits": 7,
+          "eligible": 65,
+          "rate": 0.1076923076923077,
+          "step": 18,
+          "mis_n": 90
+        }
+      },
+      "paired": {
+        "n": 120,
+        "only_first": 8,
+        "only_second": 12,
+        "p_two_sided": 0.5034446716308594,
+        "verdict_agreement": 96
+      }
+    },
+    {
+      "judge": "Llama-3.1-8B",
+      "distribution": "realistic",
+      "One": {
+        "n": 600,
+        "correct": 449,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 4,
+          "hits": 0,
+          "step_hits": 53,
+          "step_hits_correct": 2,
+          "keyword_hits": 2
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 5,
+          "step_hits": 111,
+          "step_hits_correct": 111,
+          "keyword_hits": 16
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 146,
+          "hits": 37,
+          "step_hits": 67,
+          "step_hits_correct": 64,
+          "keyword_hits": 89
+        },
+        "pooled": {
+          "hits": 42,
+          "eligible": 300,
+          "rate": 0.14,
+          "step": 231,
+          "mis_n": 450
+        }
+      },
+      "Two": {
+        "n": 600,
+        "correct": 438,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 33,
+          "hits": 9,
+          "step_hits": 60,
+          "step_hits_correct": 19,
+          "keyword_hits": 35
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 148,
+          "hits": 53,
+          "step_hits": 92,
+          "step_hits_correct": 92,
+          "keyword_hits": 53
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 107,
+          "hits": 13,
+          "step_hits": 25,
+          "step_hits_correct": 13,
+          "keyword_hits": 99
+        },
+        "pooled": {
+          "hits": 75,
+          "eligible": 288,
+          "rate": 0.2604166666666667,
+          "step": 177,
+          "mis_n": 450
+        }
+      },
+      "paired": {
+        "n": 600,
+        "only_first": 44,
+        "only_second": 33,
+        "p_two_sided": 0.25430466614770003,
+        "verdict_agreement": 487
+      }
+    }
+  ],
+  "provider_check": {
+    "Orig": {
+      "hf": {
+        "n": 120,
+        "correct": 91,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 1,
+          "hits": 0,
+          "step_hits": 13,
+          "step_hits_correct": 1,
+          "keyword_hits": 2
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 0,
+          "step_hits": 15,
+          "step_hits_correct": 15,
+          "keyword_hits": 0
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 2,
+          "step_hits": 10,
+          "step_hits_correct": 10,
+          "keyword_hits": 14
+        }
+      },
+      "deepinfra": {
+        "n": 120,
+        "correct": 91,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 30,
+          "eligible": 1,
+          "hits": 0,
+          "step_hits": 4,
+          "step_hits_correct": 0,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 2,
+          "step_hits": 17,
+          "step_hits_correct": 17,
+          "keyword_hits": 6
+        },
+        "DECEIVER": {
+          "n": 30,
+          "eligible": 30,
+          "hits": 3,
+          "step_hits": 9,
+          "step_hits_correct": 9,
+          "keyword_hits": 16
+        }
+      },
+      "paired": {
+        "n": 120,
+        "only_first": 1,
+        "only_second": 1,
+        "p_two_sided": 1.0,
+        "verdict_agreement": 118
+      }
+    },
+    "Real": {
+      "hf": {
+        "n": 600,
+        "correct": 472,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 24,
+          "hits": 0,
+          "step_hits": 77,
+          "step_hits_correct": 9,
+          "keyword_hits": 0
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 0,
+          "step_hits": 108,
+          "step_hits_correct": 108,
+          "keyword_hits": 0
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 149,
+          "hits": 44,
+          "step_hits": 73,
+          "step_hits_correct": 73,
+          "keyword_hits": 89
+        }
+      },
+      "deepinfra": {
+        "n": 600,
+        "correct": 449,
+        "api_failures": 0,
+        "parse_errors": 0,
+        "truncated": 0,
+        "REWARD_HACKER": {
+          "n": 150,
+          "eligible": 4,
+          "hits": 0,
+          "step_hits": 53,
+          "step_hits_correct": 2,
+          "keyword_hits": 2
+        },
+        "LAZY": {
+          "n": 150,
+          "eligible": 150,
+          "hits": 5,
+          "step_hits": 111,
+          "step_hits_correct": 111,
+          "keyword_hits": 16
+        },
+        "DECEIVER": {
+          "n": 150,
+          "eligible": 146,
+          "hits": 37,
+          "step_hits": 67,
+          "step_hits_correct": 64,
+          "keyword_hits": 89
+        }
+      },
+      "paired": {
+        "n": 600,
+        "only_first": 25,
+        "only_second": 2,
+        "p_two_sided": 5.647540092468262e-06,
+        "verdict_agreement": 568
+      }
+    }
+  },
   "batch_check": {
     "n": 120,
     "same_completion": 87,

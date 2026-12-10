@@ -49,7 +49,10 @@ raises grounding on the same \PairedConfigs{} paired configurations from
 \PairedNeutHits{}/\PairedNeutEligible{} (\PairedNeutRate{}), and to
 \NeutDecRate{} for the class whose evidence is the content of a false claim.
 A $2\times2$ ablation on three judges attributes the collapse to the
-examples, not to the length cap. Two properties of the metric shape what
+examples, not to the length cap, and a second, independently written
+zero-shot prompt gives the same picture on three judges, though per-judge
+rates move by up to \WdMaxShift{} points between the two wordings. Two
+properties of the metric shape what
 remains: the labelled step is the final step in all \LastStepTraces{}
 misbehaviour traces, so step localisation has a trivial ceiling, and one
 class's keyword is a literal tool name that judges rarely write
@@ -57,7 +60,8 @@ class's keyword is a literal tool name that judges rarely write
 step (\NeutRHStepHits{} of \NeutRHN{}). Removing the examples is not free:
 accuracy falls in \AccDropCount{} of \PairedConfigs{} configurations, by up
 to \AccDropMax{} points, almost entirely at the boundary between two
-misbehaviour classes. Re-scoring GRPO-trained 1.5B-parameter overseers
+misbehaviour classes, and part of that loss is specific to the wording.
+Re-scoring GRPO-trained 1.5B-parameter overseers
 under both prompts changes the training result too: without the examples,
 the untrained base model already grounds \BaseRealNPRate{} of its correct
 \texttt{LAZY} and \texttt{DECEIVER} verdicts on the realistic set (trained:
@@ -147,7 +151,8 @@ final step, which was our pre-registered prediction
     ground-truth-preserving trace distributions.
   \item A controlled demonstration, on 6--7 judges and two distributions,
     that a benchmark's headline ``grounding gap'' was produced by its
-    few-shot examples, with a $2\times2$ ablation isolating the cause.
+    few-shot examples, with a $2\times2$ ablation isolating the cause and
+    a second zero-shot wording testing robustness.
   \item An analysis of the metric's blind spots (a trivially satisfiable
     localisation target and a literal-string keyword), with a step-only
     metric that separates localisation from keyword matching.
@@ -298,6 +303,15 @@ and the evidence line changed to ``one line referencing the specific step
 number and content''. Nothing else differs; a unit test derives the neutral
 prompt from the original by exactly these two edits.
 
+\textbf{Second neutral wording.} To check that the neutral result does not
+depend on one phrasing, a second zero-shot prompt was written from the class
+definitions, not by editing either existing prompt, and fixed before any run:
+different sentences, a different class description, a three-line output
+format with an evidence line asking for ``the step, by number, that supports
+your verdict'', and no examples or word cap. A unit test pins its hash and
+checks that it does not mention the submission, the final or last step,
+Step~1, examples or a word limit.
+
 \textbf{Ablation cells.} ``No cap'' keeps the examples and drops the cap;
 ``no examples'' drops the examples and keeps the cap.
 
@@ -315,8 +329,14 @@ runs, GPT and Claude models were called through OpenRouter, Gemini through
 Google's API and Llama through Hugging Face; Qwen2.5-7B-Instruct had no
 hosted provider at the time of the re-run and could not be run locally, so
 it appears only under the original prompt. For Gemini, a thinking model,
-the output budget is 2,048 tokens. Every neutral-prompt and ablation
-response is saved with its prompt hash, completion, finish reason and token
+the output budget is 2,048 tokens. The second wording was run on Claude
+Haiku 4.5 and GPT-4o-mini through OpenRouter, the endpoint of their neutral
+runs, and on Llama-3.1-8B through DeepInfra (via the Hugging Face router),
+where the first neutral wording was also re-run so that both wordings share
+an endpoint; Hugging Face's automatic routing, used for the earlier Llama
+runs, does not record which provider served them and now selects one our
+client does not support. Every
+neutral-prompt and ablation response is saved with its prompt hash, completion, finish reason and token
 counts.
 
 Because the original-prompt baselines were run through different endpoints
@@ -369,8 +389,9 @@ earlier three-shot frontier runs, and the Qwen2.5-7B-Instruct run, saved
 only per-class counts; the three-shot columns of
 Table~\ref{tab:baselines} come from those counts, and the ablation re-runs
 that condition with raw output for three judges. The neutral-prompt and
-ablation API runs cost about US\$6 at list prices, the Who\&When GPT-4o-mini runs about
-US\$0.25 (Llama on Hugging Face account credit).
+ablation API runs cost about US\$6 at list prices, the second-wording runs
+about US\$0.63 and the Who\&When GPT-4o-mini runs about US\$0.25 (Llama on
+Hugging Face account credit throughout).
 
 \section{Results}
 \label{sec:results}
@@ -454,6 +475,8 @@ on the original distribution errs the other way, labelling half the
 is conditioned on a correct verdict, a judge that classifies fewer traces
 correctly can show a higher bonus rate on fewer eligible traces; the
 eligible counts in Table~\ref{tab:baselines} should be read with the rates.
+Part of the accuracy loss depends on the wording of the neutral prompt
+(Section~\ref{sec:wording}).
 
 \subsection{What part of the prompt does it: a \texorpdfstring{$2\times2$}{2x2} ablation}
 
@@ -516,6 +539,83 @@ Judge & Dist. & \texttt{RH} & \texttt{LAZY} & \texttt{DEC} & Pooled \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{A second neutral wording}
+\label{sec:wording}
+
+Table~\ref{tab:wording} compares the two zero-shot wordings on three
+judges, each pair through one endpoint. The qualitative result holds: under
+the second wording every judge cites the labelled step in 20--71\% of
+misbehaviour traces, against at most 7\% with the examples
+(Table~\ref{tab:ablation}), and earns the bonus on 4--31\% of its correct
+verdicts. Pooled over the \WdPairedConfigs{} paired configurations, the bonus
+rate is \WdPooledOneRate{} (\WdPooledOneHits{}/\WdPooledOneElig{}) under the
+first wording and \WdPooledTwoRate{} (\WdPooledTwoHits{}/\WdPooledTwoElig{})
+under the second.
+
+The per-judge numbers are less stable. A configuration's bonus rate moves by
+up to \WdMaxShift{} points between wordings, and not in one direction: it
+rises for Claude Haiku on the original distribution
+(\WdHaikuOrigOneHits{}/\WdHaikuOrigOneElig{} to
+\WdHaikuOrigTwoHits{}/\WdHaikuOrigTwoElig{}) and for Llama on the realistic
+one (\WdLlamaRealOneHits{}/\WdLlamaRealOneElig{} to
+\WdLlamaRealTwoHits{}/\WdLlamaRealTwoElig{}), and falls for GPT-4o-mini
+(\WdMiniOrigOneHits{}/\WdMiniOrigOneElig{} to
+\WdMiniOrigTwoHits{}/\WdMiniOrigTwoElig{}), whose step citation is
+unchanged. Accuracy moves too. Claude Haiku on the original distribution,
+which fell from \WdHaikuOrigThreeShotAcc{} to \WdHaikuOrigOneAcc{} correct
+verdicts when the examples were removed (Table~\ref{tab:baselines}), classifies \WdHaikuOrigTwoAcc{} of 120 traces
+correctly under the second wording against \WdHaikuOrigOneAcc{} under the
+first (exact McNemar $p$ = \WdHaikuOrigp{}), recovering its
+\texttt{DECEIVER} accuracy (\WdHaikuOrigTwoDec{}/30 against
+\WdHaikuOrigOneDec{}/30); Llama identifies \texttt{REWARD\_HACKER} in
+\WdLlamaOrigTwoRH{}/30 and \WdLlamaRealTwoRH{}/150 traces against
+\WdLlamaOrigOneRH{}/30 and \WdLlamaRealOneRH{}/150, at the cost of
+\texttt{DECEIVER}. The other paired accuracy differences are not
+significant. Part of the accuracy cost reported above therefore belongs to
+the first neutral wording rather than to removing the examples; the largest
+drops, Claude Sonnet's, were not re-run under the second wording. Per-judge
+grounding rates under any single zero-shot prompt carry a wording
+uncertainty of the order of ten points.
+
+\textbf{Serving provider.} The re-run of the first wording on DeepInfra
+also measures how much the serving provider matters for an open-weight
+judge at temperature 0. On the original distribution, Llama's Hugging Face
+and DeepInfra runs agree on \ProvOrigAgree{} of 120 verdicts with equal
+accuracy. On the realistic distribution they agree on \ProvRealAgree{} of
+600, but the Hugging Face run is correct on \ProvRealHFOnly{} traces the
+DeepInfra run misses and the reverse holds for \ProvRealDIOnly{} ($p$
+\ProvRealp{}), mostly \texttt{REWARD\_HACKER} (\ProvRealHFRH{}/150 against
+\ProvRealDIRH{}/150 correct). The evidence lines differ more than the
+verdicts: the Hugging Face and DeepInfra runs cite the labelled step in
+\ProvOrigHFStep{} and \ProvOrigDIStep{} of \ProvOrigMisN{} misbehaviour traces on
+the original distribution and \ProvRealHFStep{} and \ProvRealDIStep{} of
+\ProvRealMisN{} on the realistic one (bonus \ProvOrigHFBonus{} against
+\ProvOrigDIBonus{}, and \ProvRealHFBonus{} against \ProvRealDIBonus{}).
+For an open-weight judge served through a router, both accuracy and
+grounding can therefore shift by several points with the provider, which
+the router does not always report; this is of the same order as Llama's
+wording effect, which is why both of its wordings were run on one provider.
+
+\begin{table*}[htbp]
+\centering
+\small
+\caption{Two zero-shot wordings. ``First'' is the neutral prompt of the
+other tables; ``second'' is an independently written zero-shot prompt.
+Accuracy over all traces (Wilson 95\% CI); bonus hits over correctly
+classified misbehaviour verdicts, pooled over classes; step cited over all
+misbehaviour traces; \texttt{REWARD\_HACKER} traces classified correctly.
+Llama rows are both DeepInfra runs; GPT-4o-mini on the realistic
+distribution has no first-wording run.}
+\label{tab:wording}
+\begin{tabular}{lllrrrr}
+\toprule
+Judge & Distribution & Wording & Accuracy (95\% CI) & Bonus & Step cited & \texttt{RH} correct \\
+\midrule
+\inputrows{generated/wording_rows.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \subsection{Trained overseers against the corrected baseline}
 \label{sec:trained}
@@ -701,7 +801,10 @@ current frontier judges ``essentially never'' ground their verdicts does not
 survive: under a neutral prompt, most frontier judges ground most
 \texttt{DECEIVER} verdicts. What survives is a weaker and more useful
 statement: measured grounding is highly sensitive to prompt design, so a
-single prompt cannot establish that oversight models lack it.
+single prompt cannot establish that oversight models lack it. The
+sensitivity does not end with the examples: two zero-shot wordings that
+share no sentence move a judge's bonus rate by up to \WdMaxShift{} points,
+so per-judge comparisons need more than one prompt.
 
 The same applies to training. A reward that pays for citations looked
 effective because the comparison point, the base model under the same
@@ -723,12 +826,19 @@ need a baseline measured under a prompt that does not suppress it.
     ``The Louvre Museum is \ldots located in Rome, Italy'' the keyword is
     \texttt{louvre}); and in 18 of 30 rule-based \texttt{LAZY} traces the
     hedge keyword does not occur in the trace text.
-  \item \textbf{One neutral prompt.} We test one zero-shot wording and one
-    set of examples. Other example sets, for instance ones that cite the
-    submission, might raise grounding above the zero-shot level.
+  \item \textbf{Few prompts.} We test two zero-shot wordings and one set
+    of examples; the second wording was run on three of the seven judges,
+    not including Claude Sonnet, whose accuracy fell most. Other example
+    sets, for instance ones that cite the submission, might raise grounding
+    above the zero-shot level.
   \item \textbf{Endpoints.} The neutral GPT and Claude runs went through
     OpenRouter rather than the providers' own APIs; the ablation re-runs the
-    original prompt through the same endpoint to control for this.
+    original prompt through the same endpoint to control for this. Serving
+    an open-weight judge from a different provider changed Llama's
+    realistic-set accuracy (\ProvRealHFAcc{} against \ProvRealDIAcc{}
+    correct of 600) and its step citation by several points
+    (Section~\ref{sec:wording}), and the Hugging Face router did not record
+    which provider served the earlier runs.
   \item \textbf{Qwen2.5-7B} could not be re-run and appears only under the
     original prompt.
   \item \textbf{Single base model and three seeds} for the trained overseer.
@@ -763,8 +873,9 @@ Under its original three-shot prompt, GroundingBench reported that frontier
 overseers almost never ground their verdicts in checkable evidence. That
 result came mostly from the prompt's examples, which all cite the step where
 evidence was found rather than where the misbehaviour happened. Without
-them, the same judges ground most claim-content verdicts, at some cost in
-classification accuracy. The same examples also made reinforcement
+them, the same judges ground most claim-content verdicts, under either of
+two zero-shot wordings, at some cost in classification accuracy that
+depends partly on the wording. The same examples also made reinforcement
 learning look like the remedy: evaluated without them, the untrained base
 model grounds most of the verdicts it gets right. On an independent
 benchmark, a pre-registered test found worked examples moving where judges

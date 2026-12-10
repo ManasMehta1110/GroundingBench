@@ -1,0 +1,4 @@
+claude_haiku v2 original exit=0
+claude_haiku v2 realistic exit=3
+gpt4omini v2 original exit=0
+gpt4omini v2 realistic exit=0

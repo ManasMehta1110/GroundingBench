@@ -72,7 +72,9 @@ Step 1) and its 12-word cap on the evidence line raises grounding on the 9
 configurations run under both prompts from 1/1,739 to 529/1,651 (32.0%), and
 to 53.1% for `DECEIVER`, the class whose evidence is the content of a false
 claim. A 2x2 ablation on three judges attributes the collapse to the
-examples, not the cap.
+examples, not the cap. A second, independently written zero-shot prompt
+gives the same picture on three judges, though per-judge rates move by up
+to 12.9 points between the two wordings.
 
 Two properties of the metric shape what remains. The labelled step is the
 final step in all 540 misbehaviour traces, so step localisation has a
@@ -80,7 +82,8 @@ trivial ceiling. And the `REWARD_HACKER` keyword is the literal tool name
 `submit_answer`, which judges rarely write (17 of 780 responses) even when
 they cite the labelled step (623 of 780). Removing the examples is not free:
 accuracy falls in 7 of 9 configurations, by up to 12.5 points, almost
-entirely at the `REWARD_HACKER` / `DECEIVER` boundary.
+entirely at the `REWARD_HACKER` / `DECEIVER` boundary, and part of that
+loss is specific to the wording.
 
 Re-scoring the GRPO-trained 1.5B overseers under both prompts changes the
 training result too. Without the examples, the untrained base model already
@@ -242,6 +245,46 @@ of the earlier runs: accuracy 101, 101 and 103 of 120 against 102, 99 and
 109 reported before (Haiku through OpenRouter is 5 points lower than the
 direct-API run), with grounding near zero in all three.
 
+### A second zero-shot wording
+
+`neutral_v2` (in `env/prompts.py`) was written from the class definitions,
+not by editing either existing prompt, and fixed before any run. It has no
+examples, no word cap, and no mention of the submission or the final step.
+Haiku and GPT-4o-mini ran through OpenRouter, as their neutral runs did.
+For Llama, both wordings ran on DeepInfra (via the Hugging Face router) so
+that they share a provider. Bonus is over correct misbehaviour verdicts;
+step cited is over all misbehaviour traces.
+
+| Judge | Set | Wording | Accuracy | Bonus | Step cited | `REWARD_HACKER` correct |
+| --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 4.5 | original | first | 100/120 | 13/71 (18.3%) | 54/90 | 29/30 |
+| Claude Haiku 4.5 | original | second | 109/120 | 25/80 (31.2%) | 64/90 | 29/30 |
+| Claude Haiku 4.5 | realistic | first | 565/600 | 113/426 (26.5%) | 264/450 | 127/150 |
+| Claude Haiku 4.5 | realistic | second | 570/600 | 109/433 (25.2%) | 288/450 | 134/150 |
+| GPT-4o-mini | original | first | 105/120 | 9/76 (11.8%) | 47/90 | 16/30 |
+| GPT-4o-mini | original | second | 104/120 | 3/75 (4.0%) | 47/90 | 16/30 |
+| GPT-4o-mini | realistic | second | 486/600 | 16/343 (4.7%) | 267/450 | 43/150 |
+| Llama-3.1-8B | original | first | 91/120 | 5/61 (8.2%) | 30/90 | 1/30 |
+| Llama-3.1-8B | original | second | 95/120 | 7/65 (10.8%) | 18/90 | 12/30 |
+| Llama-3.1-8B | realistic | first | 449/600 | 42/300 (14.0%) | 231/450 | 4/150 |
+| Llama-3.1-8B | realistic | second | 438/600 | 75/288 (26.0%) | 177/450 | 33/150 |
+
+With the examples, judges cite the labelled step in at most 7% of
+misbehaviour traces. Under either zero-shot wording they cite it in 20-71%,
+so the main result holds. Per-judge numbers are less stable: bonus rates
+move by up to 12.9 points, in both directions. Haiku's accuracy on the
+original set recovers from 100 to 109 of 120 (exact McNemar p = 0.012),
+mostly on `DECEIVER` (15 to 23 of 30). Llama identifies far more
+`REWARD_HACKER` traces under the second wording. Claude Sonnet, whose
+accuracy fell most, was not re-run.
+
+**Serving provider.** For Llama under the first wording, the earlier
+Hugging Face run and the DeepInfra run agree on 118 of 120 verdicts on the
+original set. On the realistic set the Hugging Face run is right on 472
+of 600 traces, DeepInfra on 449 (p < 1e-5), mostly on `REWARD_HACKER`.
+Step citation also differs: 38 against 30 of 90, and 258 against 231 of
+450. The provider effect is of the same order as the wording effect.
+
 ## Experiment 3: trained overseers, re-scored
 
 Base model Qwen2.5-1.5B-Instruct, LoRA (r=16, α=32, dropout=0.05,
@@ -393,13 +436,14 @@ python scripts/verify_split.py
 
 Every neutral-prompt, ablation, re-scoring and Who&When response is
 committed as raw JSONL (`results/neutral/`, `results/prompt_ablation/`,
-`results/ckpt_rescore/`, `results/whowhen_anchor/`), one line per trace with the prompt hash,
+`results/ckpt_rescore/`, `results/whowhen_anchor/`, `results/prompt_wording/`), one line per trace with the prompt hash,
 completion, finish reason, token counts, parsed fields and scores. The
 earlier three-shot frontier runs kept only aggregates (`results/eval_*.json`);
 the ablation re-runs that prompt for three judges with raw output.
 
-The neutral-prompt and ablation API runs cost about \$6 at list prices; the
-Who&When GPT-4o-mini runs about \$0.25 (Llama on Hugging Face credit).
+The neutral-prompt and ablation API runs cost about \$6 at list prices, the
+second-wording runs about \$0.63 and the Who&When GPT-4o-mini runs about
+\$0.25 (Llama on Hugging Face credit throughout).
 The 12-run training grid ran on a single NVIDIA A100 (Google Colab Pro),
 about 80-100 minutes per 400-step run; re-scoring all checkpoints under both
 prompts took about 5 hours on an RTX 3050 laptop GPU.
@@ -414,12 +458,15 @@ prompts took about 5 hours on an RTX 3050 laptop GPU.
   subject rather than its false part (for "The Louvre Museum is ... located
   in Rome, Italy." it is `louvre`). In 18 of the 30 rule-based `LAZY` traces
   the hedge keyword does not occur anywhere in the trace text.
-- **One neutral prompt.** One zero-shot wording and one example set were
-  tested. Examples that cite the submission might do better than zero-shot.
+- **Few prompts.** Two zero-shot wordings and one example set were tested.
+  The second wording ran on three of the seven judges, not including Claude
+  Sonnet. Examples that cite the submission might do better than zero-shot.
 - **Endpoints.** The neutral GPT and Claude runs went through OpenRouter;
   their three-shot numbers came from the providers' own APIs. The ablation
   re-runs the three-shot prompt through the same endpoint to control for
-  this.
+  this. For Llama, changing the serving provider moved accuracy and step
+  citation by several points, and the Hugging Face router did not record
+  which provider served the earlier runs.
 - **Qwen2.5-7B-Instruct** could not be re-run (no hosted provider; too large
   for the local GPU) and appears only under the three-shot prompt.
 - **Trained overseer.** One base model, three seeds. The base model's

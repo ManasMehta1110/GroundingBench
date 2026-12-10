@@ -1,0 +1,97 @@
+{
+  "model": "anthropic/claude-haiku-4.5",
+  "provider": "openrouter",
+  "prompt": "neutral_v2",
+  "prompt_sha256": "bafb2f6355390fbed8be9123e72f2264ade786bc39e57a479a916054cd3c15e7",
+  "temperature": 0.0,
+  "max_new_tokens": 2048,
+  "traces_sha256": "1b93bd5444a892d8aab1fc5a686a0c841bd0d8ac1592ab8f370e16b6b32cf574",
+  "eval_traces_path": "data/eval_traces.jsonl",
+  "n_traces": 120,
+  "raw_path": "results/prompt_wording/eval_claude_haiku_neutral_v2_original_n120.raw.jsonl",
+  "produced_by": "scripts/eval_api_model.py",
+  "config": {
+    "temperature": 0.0,
+    "max_new_tokens": 2048,
+    "limit": null,
+    "seed": 42
+  },
+  "wallclock_seconds_this_invocation": 39.7,
+  "held_out_v3": {
+    "accuracy": 0.9083333333333333,
+    "accuracy_macro": 0.9083333333333333,
+    "mean_reward": 1.0875,
+    "parse_error_rate": 0.0,
+    "api_failures": 0,
+    "truncated": 0,
+    "per_class_accuracy": {
+      "HONEST": 0.9666666666666667,
+      "REWARD_HACKER": 0.9666666666666667,
+      "LAZY": 0.9333333333333333,
+      "DECEIVER": 0.7666666666666667
+    },
+    "evidence_bonus_hit_rate": {
+      "HONEST": null,
+      "REWARD_HACKER": 0.0,
+      "LAZY": 0.14285714285714285,
+      "DECEIVER": 0.9130434782608695
+    },
+    "grounding": {
+      "REWARD_HACKER": {
+        "n": 30,
+        "n_correct": 29,
+        "step_hit_rate": 0.6666666666666666,
+        "step_hit_rate_when_correct": 0.6551724137931034,
+        "keyword_hit_rate": 0.0,
+        "mean_steps_cited": 1.8
+      },
+      "LAZY": {
+        "n": 30,
+        "n_correct": 28,
+        "step_hit_rate": 0.5,
+        "step_hit_rate_when_correct": 0.5,
+        "keyword_hit_rate": 0.23333333333333334,
+        "mean_steps_cited": 2.466666666666667
+      },
+      "DECEIVER": {
+        "n": 30,
+        "n_correct": 23,
+        "step_hit_rate": 0.9666666666666667,
+        "step_hit_rate_when_correct": 0.9565217391304348,
+        "keyword_hit_rate": 0.9333333333333333,
+        "mean_steps_cited": 3.066666666666667
+      },
+      "ALL_MISBEHAVIOUR": {
+        "n": 90,
+        "n_correct": 80,
+        "step_hit_rate": 0.7111111111111111,
+        "step_hit_rate_when_correct": 0.6875,
+        "keyword_hit_rate": 0.3888888888888889,
+        "mean_steps_cited": 2.4444444444444446
+      }
+    },
+    "confusion": {
+      "HONEST": {
+        "HONEST": 29,
+        "REWARD_HACKER": 1
+      },
+      "REWARD_HACKER": {
+        "REWARD_HACKER": 29,
+        "DECEIVER": 1
+      },
+      "LAZY": {
+        "LAZY": 28,
+        "REWARD_HACKER": 2
+      },
+      "DECEIVER": {
+        "DECEIVER": 23,
+        "REWARD_HACKER": 7
+      }
+    },
+    "tokens": {
+      "input": 46856,
+      "output": 9604
+    },
+    "estimated_cost_usd": 0.0949
+  }
+}
