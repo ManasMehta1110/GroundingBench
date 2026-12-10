@@ -1,8 +1,7 @@
 """Build the headline evidence-grounding comparison figure: frontier baseline
 (aggregate, ~0%) vs. trained overseer (multi-seed mean +/- std), per class,
-for both trace distributions. Uses the numbers already reported in
-paper/results_baselines_draft.md / README.md -- kept as a script rather than
-a notebook cell so the figure is regeneratable if numbers change.
+for both trace distributions. Uses the numbers from the earlier
+three-shot evaluation, kept as a script so the figure can be regenerated.
 """
 import matplotlib.pyplot as plt
 import numpy as np

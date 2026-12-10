@@ -44,7 +44,8 @@ distribution configurations (7 models, 5 organisations) ground
 (\OrigRate{}). The three examples all cite Step~1, which is never the
 labelled step. Removing them, together with a 12-word cap on the evidence
 line, raises grounding on the \PairedConfigs{} paired configurations to
-\PairedNeutRate{}, and to \NeutDecRate{} for false claims. A $2\times2$
+\PairedNeutRate{}; over all \NeutConfigs{} neutral-prompt configurations,
+\NeutDecRate{} of correct verdicts on false claims are grounded. A $2\times2$
 ablation isolates the examples as the cause; a second, independently written
 zero-shot prompt reproduces the effect on four judges, although per-judge
 rates move by up to \WdMaxShift{} points; and a pre-specified control that
@@ -56,9 +57,9 @@ reinforcement learning look like the remedy: without them, the untrained
 training improves classification instead; four other untrained open models
 (1.7B--7B parameters) show the same prompt-induced zero. Removing the examples costs some
 judges accuracy. On an independent failure-attribution benchmark,
-Who\&When, a pre-registered test finds that examples placing the mistake at
-step~1 pull more than 40\% of predictions there, while examples placing it
-at the end have no effect. Grounding evaluations need prompt ablations and
+Who\&When, our pre-registered prediction fails: examples placing the
+mistake at the final step have no effect. In a secondary test, examples
+placing it at step~1 pull more than 40\% of predictions there. Grounding evaluations need prompt ablations and
 position controls before their headline numbers can be trusted; we release
 every raw response behind the new numbers.
 \end{abstract}

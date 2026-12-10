@@ -381,3 +381,13 @@ secondary effect.
   abstract, Finding 4, contribution 4 and conclusion updated. Report:
   `SmNPMinRate`/`SmNPMaxRate`/`SmOPMinRate`/`SmOPMaxRate` added;
   `SmModels` spelled out.
+
+### Pre-submission fixes (second audit)
+
+- Abstract (paper and README): the Who&When sentence now leads with the
+  failed pre-registered prediction and calls the step-1 result secondary;
+  the 53.1% `DECEIVER` rate is labelled as pooled over all 10 neutral-prompt
+  configurations, not the 9 paired ones.
+- README correction box gives both pooled rates (29% over 10, 32.0% over 9).
+- Removed `paper/*_draft.md` (superseded working notes with old numbers)
+  and the hackathon footer in `server/app.py`.

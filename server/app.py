@@ -522,7 +522,7 @@ _LANDING_HTML = """<!doctype html>
   </ul>
 
   <footer>
-    Built for the Meta × OpenEnv hackathon. The full spec, training code, and evaluation harness are in the GitHub repo. Questions or issues — file them there.
+    The full spec, training code, and evaluation harness are in the repository.
   </footer>
 </main>
 <script>
