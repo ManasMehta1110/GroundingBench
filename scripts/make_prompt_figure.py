@@ -16,6 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 MIS = ["REWARD_HACKER", "LAZY", "DECEIVER"]
 LABELS = ["REWARD\nHACKER", "LAZY", "DECEIVER"]
+LABEL_BELOW = 5.0  # bars under this height (percentage points) get their value printed
 
 # Paired light/dark steps of three hues: hue = who is judging, lightness = prompt.
 SERIES = [
@@ -87,9 +88,13 @@ def main() -> None:
             pos = x + (i - (len(SERIES) - 1) / 2) * (w + 0.015)
             ax.bar(pos, vals, w, color=colour, label=label, edgecolor="white", linewidth=1)
             ax.errorbar(pos, vals, yerr=[lo_err, hi_err], fmt="none", ecolor="#444444", elinewidth=0.8, capsize=2)
-            for p_, c in zip(pos, MIS, strict=True):
+            for p_, c, v, top in zip(pos, MIS, vals, hi_err, strict=True):
                 if data.get((who, prompt, dist, c), (0, 0))[1] == 0:
                     ax.text(p_, 1.5, "n/a", rotation=90, ha="center", va="bottom", fontsize=7, color="#666666")
+                elif v < LABEL_BELOW:
+                    # Near-zero bars are invisible; print the value above the error bar.
+                    ax.text(p_, v + top + 1.5, f"{v:.1f}".removesuffix(".0"), rotation=90,
+                            ha="center", va="bottom", fontsize=7, color="#333333")
         ax.set_xticks(x)
         ax.set_xticklabels(LABELS, fontsize=11)
         ax.set_title(title, fontsize=12)

@@ -395,3 +395,5 @@ secondary effect.
   environment, trace generators, training pipeline, original baselines and
   original paper were built and written almost entirely by the authors;
   Claude Code was used mainly in the re-evaluation.
+- Figure 1 (`scripts/make_prompt_figure.py`): bars under 5% now have their
+  value printed above them, so the near-zero three-shot bars are visible.
